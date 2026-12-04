@@ -1,4 +1,4 @@
-FROM rwthika/ros2:jazzy-ros-base
+FROM rwthika/ros2:jazzy-ros-base-v26.11b
 
 WORKDIR /opt/demo
 
