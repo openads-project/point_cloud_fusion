@@ -1,9 +1,9 @@
 apiVersion: v2
 name: point-cloud-fusion
-version: 1.6.0
-appVersion: 1.6.0
+version: 1.6.1
+appVersion: 1.6.1
 description: ROS 2 Point Cloud Fusion of Multiple Point Clouds into a Single Point Cloud
 dependencies:
   - repository: oci://ghcr.io/openads-project/openads-helm
     name: openadservice
-    version: 1.2.0
+    version: 1.3.0

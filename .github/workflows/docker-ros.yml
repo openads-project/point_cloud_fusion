@@ -19,7 +19,7 @@ jobs:
         with:
           platform: amd64,arm64
           target: dev,run
-          base-image: rwthika/ros2:jazzy
+          base-image: rwthika/ros2:jazzy-ros-base-v26.11b
           rmw-implementation: rmw_zenoh_cpp
           command: ros2 launch point_cloud_fusion point_cloud_fusion.launch.py
           enable-industrial-ci: "true"
