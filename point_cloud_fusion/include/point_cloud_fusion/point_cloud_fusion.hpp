@@ -179,13 +179,15 @@ class PointCloudFusion : public rclcpp::Node {
    * @brief Build an interpolated motion transform for one input scan.
    *
    * Two TF samples are fetched per cloud. Point transforms between those
-   * samples are interpolated in the CPU loop or CUDA kernel.
+   * samples are interpolated in the CPU loop or CUDA kernel. An optional exact
+   * maximum avoids scanning host records when CUDA has already reduced them.
    */
   bool prepareMotionTransform(const PointCloudMsg& msg,
                               const rclcpp::Time& reference_stamp,
                               int time_field_offset,
                               double timeout_sec,
-                              MotionTransform& transform) const;
+                              MotionTransform& transform,
+                              std::optional<uint32_t> maximum_time = std::nullopt) const;
 
   /**
    * @brief Preflight motion transforms for an entire synchronized batch.
@@ -196,7 +198,8 @@ class PointCloudFusion : public rclcpp::Node {
   bool prepareBatchMotionTransforms(const std::vector<PointCloudMsg::ConstSharedPtr>& msgs,
                                     const rclcpp::Time& reference_stamp,
                                     const std::vector<int>& time_field_offsets,
-                                    std::vector<MotionTransform>& transforms) const;
+                                    std::vector<MotionTransform>& transforms,
+                                    const std::vector<uint32_t>* maximum_times = nullptr) const;
 
   /**
    * @brief Fuse a synchronized point-cloud batch using the CPU path.
@@ -323,6 +326,7 @@ class PointCloudFusion : public rclcpp::Node {
   std::vector<std::string> input_topics_;
   std::vector<std::string> input_transport_hints_;
   bool feature_calibration_enable_ = false;
+  bool feature_calibration_reset_on_time_jump_ = true;
   std::string feature_calibration_mode_ = "distribution";
   std::string feature_calibration_field_ = "reflectivity";
   std::vector<std::string> feature_calibration_leading_inputs_;
@@ -333,6 +337,7 @@ class PointCloudFusion : public rclcpp::Node {
   int64_t feature_calibration_quantiles_ = 64;
   double feature_calibration_update_interval_sec_ = 3.0;
   std::unique_ptr<DistributionFeatureCalibrator> feature_calibrator_;
+  rclcpp::JumpHandler::SharedPtr calibration_jump_handler_;
 
   /**
    * @brief Auto-reconfigurable parameters for dynamic reconfiguration

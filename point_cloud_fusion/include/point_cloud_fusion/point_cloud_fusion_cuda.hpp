@@ -22,6 +22,34 @@ struct CudaFieldCopy {
   int size;
 };
 
+struct CudaFieldConversion {
+  int src_offset;
+  int dst_offset;
+  int src_datatype;
+  int dst_datatype;
+  bool src_bigendian;
+  bool dst_bigendian;
+  bool nonfinite_to_nan;
+};
+
+// Small per-cloud description; point records stay in their original layout
+// until the GPU applies the same copies, fills and conversions as the CPU.
+struct CudaPackingPlan {
+  size_t input_point_step{0};
+  std::vector<uint8_t> point_template;
+  std::vector<CudaFieldCopy> copies;
+  std::vector<CudaFieldConversion> conversions;
+};
+
+/** @brief Input payload staged before transform metadata is prepared. */
+struct CudaInputCloud {
+  const uint8_t* data{nullptr};
+  size_t num_points{0};
+  size_t slot_index{0};
+  const CudaPackingPlan* packing_plan{nullptr};
+  int time_offset{-1};  // Packed UINT32 field, or -1 to skip timestamp reduction.
+};
+
 // Metadata struct for device consumption
 struct CloudMetadata {
   int num_points;       // Actual number of points in this cloud
@@ -135,7 +163,16 @@ class CudaTransformContext {
                 int calibration_knot_count = 0,
                 const float* calibration_source = nullptr,
                 const float* calibration_target = nullptr,
-                const ObjectMotion& object_motion = ObjectMotion{});
+                const ObjectMotion& object_motion = ObjectMotion{},
+                const CudaPackingPlan* packing_plan = nullptr);
+
+  /**
+   * @brief Upload inputs and obtain exact maximum point times before TF preparation.
+   * @param inputs Payloads and packing plans, matching subsequent addCloud calls.
+   * @param maximum_times Per-slot UINT32 maxima; disabled or empty slots are zero.
+   * @return True on success.
+   */
+  bool prepareInputs(const std::vector<CudaInputCloud>& inputs, std::vector<uint32_t>& maximum_times);
 
   /**
    * @brief Get the accumulated results from the batch
@@ -149,7 +186,10 @@ class CudaTransformContext {
  private:
   bool ensureInputCapacity(size_t num_points);
   bool ensureOutputCapacity(size_t total_max_points, size_t point_step);
+  bool ensurePackingCapacity();
   void cleanup();
+  /** @brief Upload pending payloads and optionally read back per-slot maximum timestamps. */
+  bool uploadInputs(std::vector<uint32_t>* maximum_times);
 
   // Device memory
   uint8_t* d_input_points_;
@@ -157,6 +197,18 @@ class CudaTransformContext {
   unsigned int* d_global_count_;  // Atomic counter for total output
   void* d_cloud_metadata_;        // Device buffer for CloudMetadata
   void* d_copy_plan_;             // Device buffer for CudaFieldCopy
+  void* d_raw_input_{nullptr};
+  void* d_packing_copies_{nullptr};
+  void* d_packing_conversions_{nullptr};
+  void* d_point_template_{nullptr};
+  void* d_maximum_times_{nullptr};
+  void* h_maximum_times_pinned_{nullptr};
+  size_t maximum_times_capacity_{0};
+  bool inputs_uploaded_{false};
+  size_t raw_input_capacity_{0};
+  size_t packing_copies_capacity_{0};
+  size_t packing_conversions_capacity_{0};
+  size_t point_template_capacity_{0};
 
   // Host pinned memory
   unsigned int* h_global_count_pinned_;
@@ -198,6 +250,9 @@ class CudaTransformContext {
     const uint8_t* data;
     size_t size_bytes;
     size_t slot_index;
+    bool needs_packing;
+    CudaPackingPlan packing;
+    int time_offset{-1};
   };
   std::vector<InputCloudInfo> pending_inputs_;
 };

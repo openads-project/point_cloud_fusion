@@ -177,6 +177,11 @@ if(BUILD_TESTING)
   target_link_libraries(test_heterogeneous_fusion ${TARGET_NAME})
   ament_target_dependencies(test_heterogeneous_fusion rclcpp sensor_msgs tf2_ros)
 
+  if(ENABLE_CUDA)
+    ament_add_gtest(test_cuda_staging test/test_cuda_staging.cpp)
+    target_link_libraries(test_cuda_staging ${TARGET_NAME})
+  endif()
+
   ament_add_gtest(test_feature_calibration
     test/test_feature_calibration.cpp
     src/feature_calibration.cpp

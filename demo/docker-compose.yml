@@ -1,7 +1,20 @@
 name: point-cloud-fusion-demo
 
 x-ros-common-env: &ros_common_env
-  RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+  RMW_IMPLEMENTATION: rmw_zenoh_cpp
+  ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-73}
+  ZENOH_CONFIG_OVERRIDE: >-
+    mode="client";connect/endpoints=["tcp/127.0.0.1:${ZENOH_ROUTER_PORT:-17447}"];transport/shared_memory/enabled=true;transport/shared_memory/mode="init"
+
+# Share the router's IPC namespace for Zenoh shared-memory transport.
+x-ros-host: &ros_host
+  network_mode: host
+  ipc: service:zenoh-router
+  ulimits:
+    memlock: {soft: 1073741824, hard: 1073741824}
+  depends_on:
+    zenoh-router:
+      condition: service_healthy
 
 x-gpu-reservation: &gpu_reservation
   resources:
@@ -11,78 +24,94 @@ x-gpu-reservation: &gpu_reservation
           count: all
           capabilities: [gpu]
 
-x-pcd-mount: &pcd_mount
-  type: image
-  source: ${PCD_IMAGE:-ghcr.io/openads-project/point_cloud_fusion/pcds:v1.0.0}
-  target: /data
-  read_only: true
-  image:
-    subpath: pcds
-
 services:
-  pcd-playback:
-    build:
-      context: ./pcd-playback
+  zenoh-router:
+    image: ghcr.io/openads-project/monitoring:v26.10.20
+    network_mode: host
+    ipc: shareable
+    shm_size: 4g
+    ulimits:
+      memlock: {soft: 1073741824, hard: 1073741824}
+    environment:
+      RMW_IMPLEMENTATION: rmw_zenoh_cpp
+      ZENOH_CONFIG_OVERRIDE: >-
+        listen/endpoints=["tcp/127.0.0.1:${ZENOH_ROUTER_PORT:-17447}"];transport/shared_memory/enabled=true;transport/shared_memory/mode="init"
+    command: bash -lc 'exec ros2 run rmw_zenoh_cpp rmw_zenohd'
+    healthcheck:
+      test: [CMD, bash, -lc, "exec 3<>/dev/tcp/127.0.0.1/${ZENOH_ROUTER_PORT:-17447}"]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+
+  bag-playback:
+    <<: *ros_host
+    image: ghcr.io/openads-project/monitoring:v26.10.20
+    depends_on: [point-cloud-fusion]
     environment:
       <<: *ros_common_env
-      PCD_DIR: /data
-      PCD_PUBLISH_RATE_HZ: ${PCD_PUBLISH_RATE_HZ:-10.0}
     volumes:
-      - *pcd_mount
-      - ./pcd-playback/pcd_publisher.py:/opt/demo/pcd_publisher.py:ro
+      - type: image
+        source: ${DEMO_DATA_IMAGE:-ghcr.io/openads-project/point_cloud_fusion/demo-data:v1.1.0}
+        target: /data
+        read_only: true
+        image:
+          subpath: data
+    command:
+      - bash
+      - -lc
+      - >-
+        exec ros2 bag play /data/bag --clock 100 --loop --delay 5
+        --rate ${PLAYBACK_RATE:-1.0} --read-ahead-queue-size 1000
+        --disable-keyboard-controls
 
   point-cloud-fusion:
-    image: ghcr.io/openads-project/point_cloud_fusion:v1.6.1-slim
+    <<: *ros_host
+    image: ghcr.io/openads-project/point_cloud_fusion:latest-slim_feature-refresh-demo-and-optimize-cuda-fusion_ci # TODO: Switch to the next released main version once available.
     pull_policy: always
-    depends_on: [pcd-playback]
     deploy:
       <<: *gpu_reservation
     environment:
       <<: *ros_common_env
-      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
       RCUTILS_LOGGING_BUFFERED_STREAM: "0"
       RCUTILS_LOGGING_USE_STDOUT: "1"
     volumes:
-      - ./point_cloud_fusion.demo.params.yml:/docker-ros/ws/install/point_cloud_fusion/share/point_cloud_fusion/config/params.yml:ro
+      - ./point_cloud_fusion.demo.params.yml:/demo/params.yml:ro
     command:
       - bash
       - -lc
-      - |
-        exec ros2 run point_cloud_fusion point_cloud_fusion --ros-args \
-          --params-file /docker-ros/ws/install/point_cloud_fusion/share/point_cloud_fusion/config/params.yml \
-          -r __node:=point_cloud_fusion \
-          -r /point_cloud_fusion/point_cloud:=/demo/points/fused \
-          --log-level info \
-          --log-level point_cloud_fusion:=${FUSION_LOG_LEVEL:-debug}
+      - >-
+        exec ros2 run point_cloud_fusion point_cloud_fusion --ros-args
+        --params-file /demo/params.yml -p use_cuda:=${USE_CUDA:-true}
+        -r __node:=point_cloud_fusion
+        -r /point_cloud_fusion/point_cloud:=/demo/points/fused
+        --log-level info --log-level point_cloud_fusion:=${FUSION_LOG_LEVEL:-debug}
 
   ros-parameter-gui:
-    image: ghcr.io/openads-project/monitoring:v1.0.0
+    <<: *ros_host
+    image: ghcr.io/openads-project/monitoring:v26.10.20
     depends_on: [point-cloud-fusion]
     environment:
       <<: *ros_common_env
-      DISPLAY: ${DISPLAY}
+      DISPLAY: ${DISPLAY:-:0}
       QT_X11_NO_MITSHM: "1"
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-    command: >
-      bash -lc "
-      rqt --standalone rqt_reconfigure --ros-args -r __node:=ros_parameter_gui
-      "
+    command: bash -lc 'exec rqt --standalone rqt_reconfigure --ros-args -r __node:=ros_parameter_gui'
 
   rviz:
-    image: ghcr.io/openads-project/monitoring:v1.0.0
+    <<: *ros_host
+    image: ghcr.io/openads-project/monitoring:v26.10.20
     depends_on: [point-cloud-fusion]
     deploy:
       <<: *gpu_reservation
     environment:
       <<: *ros_common_env
-      DISPLAY: ${DISPLAY}
+      DISPLAY: ${DISPLAY:-:0}
       QT_X11_NO_MITSHM: "1"
+      NVIDIA_DRIVER_CAPABILITIES: graphics,utility,display
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-      - ./rviz/config.rviz:/root/.rviz2/config.rviz
-    command: >
-      bash -lc "
-      rviz2 -d /root/.rviz2/config.rviz --ros-args -r __node:=rviz
-      "
+      - ./rviz/config.rviz:/demo/config.rviz:ro
+    command: bash -lc 'exec rviz2 -d /demo/config.rviz --ros-args -p use_sim_time:=true'

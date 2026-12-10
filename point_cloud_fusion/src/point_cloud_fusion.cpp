@@ -442,6 +442,14 @@ PointCloudFusion::PointCloudFusion(const rclcpp::NodeOptions& options) : Node("p
       false,                                                                     // is_required
       true);                                                                     // read_only
   this->declareAndLoadParameter(
+      "feature_calibration.reset_on_time_jump",
+       feature_calibration_reset_on_time_jump_,                                  // name
+      "Reset calibration samples and mappings on backward ROS-time jumps; set "
+      "false to retain calibration across bag loops",                            // description
+      false,                                                                     // add_to_auto_reconfigurable_params
+      false,                                                                     // is_required
+      true);                                                                     // read_only
+  this->declareAndLoadParameter(
       "feature_calibration.mode",
       feature_calibration_mode_,                                                 // name
       "Calibration algorithm; currently only continuous distribution mapping is "
@@ -558,7 +566,10 @@ PointCloudFusion::PointCloudFusion(const rclcpp::NodeOptions& options) : Node("p
 }
 // clang-format on
 
-PointCloudFusion::~PointCloudFusion() { feature_calibrator_.reset(); }
+PointCloudFusion::~PointCloudFusion() {
+  calibration_jump_handler_.reset();
+  feature_calibrator_.reset();
+}
 
 template <typename T>
 void PointCloudFusion::declareAndLoadParameter(const std::string& name,
@@ -597,7 +608,13 @@ void PointCloudFusion::declareAndLoadParameter(const std::string& name,
     }
   }
 
-  this->declare_parameter(name, type, param_desc);
+  // Read-only fallbacks must be initialized at declaration: a later
+  // set_parameters() call would be rejected by the parameter descriptor.
+  if (read_only && !is_required) {
+    this->declare_parameter(name, rclcpp::ParameterValue(param), param_desc);
+  } else {
+    this->declare_parameter(name, type, param_desc);
+  }
 
   try {
     param = this->get_parameter(name).get_value<T>();
@@ -1184,11 +1201,14 @@ bool PointCloudFusion::prepareMotionTransform(const PointCloudMsg& msg,
                                               const rclcpp::Time& reference_stamp,
                                               int time_field_offset,
                                               double timeout_sec,
-                                              MotionTransform& transform) const {
+                                              MotionTransform& transform,
+                                              std::optional<uint32_t> maximum_time) const {
   transform = MotionTransform{};
 
   const std::size_t total_points = static_cast<std::size_t>(msg.width) * static_cast<std::size_t>(msg.height);
-  if (time_field_offset >= 0 && total_points > 0) {
+  if (maximum_time) {
+    transform.max_time_offset = *maximum_time;
+  } else if (time_field_offset >= 0 && total_points > 0) {
     const auto offset = static_cast<std::size_t>(time_field_offset);
     if (offset + sizeof(uint32_t) <= msg.point_step && msg.data.size() >= total_points * msg.point_step) {
       const auto* data = msg.data.data();
@@ -1256,7 +1276,8 @@ bool PointCloudFusion::prepareMotionTransform(const PointCloudMsg& msg,
 bool PointCloudFusion::prepareBatchMotionTransforms(const std::vector<PointCloudMsg::ConstSharedPtr>& msgs,
                                                     const rclcpp::Time& reference_stamp,
                                                     const std::vector<int>& time_field_offsets,
-                                                    std::vector<MotionTransform>& transforms) const {
+                                                    std::vector<MotionTransform>& transforms,
+                                                    const std::vector<uint32_t>* maximum_times) const {
   transforms.clear();
   transforms.resize(msgs.size());
   if (!motion_compensation_enable_ || motion_compensation_fixed_frame_.empty()) {
@@ -1279,7 +1300,9 @@ bool PointCloudFusion::prepareBatchMotionTransforms(const std::vector<PointCloud
     const bool needs_ray_origin =
         deskewed && object_motion_compensation_enable_ && prepareObjectMotion(*msgs[i], i, reference_stamp).velocity_offset >= 0;
     const int deskew_time_offset = deskewed && !needs_ray_origin ? -1 : time_field_offsets[i];
-    if (!prepareMotionTransform(*msgs[i], reference_stamp, deskew_time_offset, timeout_sec, transforms[i])) {
+    if (!prepareMotionTransform(
+            *msgs[i], reference_stamp, deskew_time_offset, timeout_sec, transforms[i],
+            maximum_times != nullptr && deskew_time_offset >= 0 ? std::optional<uint32_t>((*maximum_times)[i]) : std::nullopt)) {
       motion_tf_available_.store(false, std::memory_order_relaxed);
       return false;
     }
@@ -1700,6 +1723,19 @@ void PointCloudFusion::configureFeatureCalibration() {
   config.update_interval_sec = feature_calibration_update_interval_sec_;
   feature_calibrator_ = std::make_unique<DistributionFeatureCalibrator>(
       std::move(config), [this](const std::string& message) { RCLCPP_INFO(this->get_logger(), "%s", message.c_str()); });
+  if (feature_calibration_reset_on_time_jump_) {
+    rcl_jump_threshold_t threshold{};
+    threshold.min_backward.nanoseconds = -1;
+    calibration_jump_handler_ = this->get_clock()->create_jump_callback(
+        nullptr,
+        [this](const rcl_time_jump_t& jump) {
+          if (jump.delta.nanoseconds < 0) {
+            feature_calibrator_->reset();
+            RCLCPP_INFO(this->get_logger(), "Reset feature calibration after backward ROS-time jump");
+          }
+        },
+        threshold);
+  }
   RCLCPP_INFO(this->get_logger(), "Asynchronous distribution calibration enabled for field '%s' (%zu leaders, %zu followers)",
               feature_calibration_field_.c_str(), feature_calibration_leading_inputs_.size(),
               feature_calibration_follower_inputs_.size());
@@ -1858,11 +1894,10 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
     }
   }
 
-  // Heterogeneous clouds are packed into one processing layout on the host.
-  // It may contain a private time field used by motion compensation. The CUDA
-  // kernel writes the published layout directly, avoiding a second full-cloud
-  // compaction pass when that private field is not published.
-  std::vector<std::vector<uint8_t>> packed(msgs.size());
+  // Describe heterogeneous layouts once per cloud and pack point records on
+  // the GPU. Private measured fields remain separate from published fill values.
+  std::vector<cuda::CudaPackingPlan> packing_plans(msgs.size());
+  std::vector<bool> needs_packing(msgs.size(), false);
   std::vector<const uint8_t*> input_data(msgs.size(), nullptr);
   std::vector<std::size_t> point_counts(msgs.size(), 0);
   std::vector<int> source_time_offsets(msgs.size(), -2);
@@ -1886,7 +1921,24 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
       input_data[i] = msg->data.data();
       continue;
     }
-    packed[i].assign(point_counts[i] * processing_point_step, 0);
+    auto& plan = packing_plans[i];
+    needs_packing[i] = true;
+    plan.input_point_step = msg->point_step;
+    plan.point_template.assign(processing_point_step, 0);
+    if (input.whole_point_copy) {
+      plan.copies.push_back({0, 0, static_cast<int>(processing_layout.point_step)});
+    } else {
+      detail::fillMissingFields(plan.point_template.data(), input);
+      for (const auto& copy : input.copies) {
+        plan.copies.push_back({static_cast<int>(copy.source_offset), static_cast<int>(copy.destination_offset),
+                               static_cast<int>(copy.byte_length)});
+      }
+      for (const auto& conversion : input.conversions) {
+        plan.conversions.push_back({static_cast<int>(conversion.source_offset), static_cast<int>(conversion.destination_offset),
+                                    conversion.source_datatype, conversion.destination_datatype, msg->is_bigendian,
+                                    processing_layout.is_bigendian, false});
+      }
+    }
     const auto mapping = i < calibration_mappings.size() ? calibration_mappings[i] : nullptr;
     const auto* calibration_field = mapping ? detail::findField(*msg, feature_calibration_field_) : nullptr;
     const bool pack_calibration =
@@ -1897,41 +1949,22 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
     const bool pack_flags = object.invalid_flags_offset >= 0 && private_flags &&
                             packed_objects[i].invalid_flags_offset == static_cast<int>(flags_scratch_offset);
     const bool pack_time = private_time && input.time_offset >= 0;
-    for (std::size_t point = 0; point < point_counts[i]; ++point) {
-      const uint8_t* source = byteOffset(msg->data.data(), point * msg->point_step);
-      uint8_t* destination = byteOffset(packed[i].data(), point * processing_point_step);
-      if (input.whole_point_copy) {
-        std::memcpy(destination, source, processing_layout.point_step);
-      } else {
-        detail::fillMissingFields(destination, input);
-        for (const auto& copy : input.copies) {
-          std::memcpy(byteOffset(destination, copy.destination_offset), byteOffset(source, copy.source_offset), copy.byte_length);
-        }
-        copyConvertedFields(source, destination, input, msg->is_bigendian, processing_layout.is_bigendian);
-      }
-      if (pack_calibration) {
-        float value = 0.0F;
-        if (!readScalarField(source + calibration_field->offset, calibration_field->datatype, msg->is_bigendian, value)) {
-          value = std::numeric_limits<float>::quiet_NaN();
-        }
-        // Non-finite measurements must skip calibration and retain the copied field.
-        std::memcpy(byteOffset(destination, calibration_scratch_offset), &value, sizeof(value));
-      }
-      if (pack_velocity) {
-        const float velocity = loadObjectVelocity(byteOffset(source, static_cast<std::size_t>(object.velocity_offset)),
-                                                  object.velocity_datatype, msg->is_bigendian);
-        std::memcpy(byteOffset(destination, velocity_scratch_offset), &velocity, sizeof(velocity));
-      }
-      if (pack_flags) {
-        const uint32_t flags = loadUint32(source, static_cast<std::size_t>(object.invalid_flags_offset));
-        std::memcpy(byteOffset(destination, flags_scratch_offset), &flags, sizeof(flags));
-      }
-      if (pack_time) {
-        const uint32_t time = loadUint32(source, static_cast<std::size_t>(input.time_offset));
-        std::memcpy(byteOffset(destination, time_scratch_offset), &time, sizeof(time));
-      }
+    if (pack_calibration) {
+      plan.conversions.push_back({static_cast<int>(calibration_field->offset), static_cast<int>(calibration_scratch_offset),
+                                  calibration_field->datatype, sensor_msgs::msg::PointField::FLOAT32, msg->is_bigendian, false,
+                                  true});
     }
-    input_data[i] = packed[i].data();
+    if (pack_velocity) {
+      plan.conversions.push_back({object.velocity_offset, static_cast<int>(velocity_scratch_offset), object.velocity_datatype,
+                                  sensor_msgs::msg::PointField::FLOAT32, msg->is_bigendian, false, true});
+    }
+    if (pack_flags) {
+      plan.copies.push_back({object.invalid_flags_offset, static_cast<int>(flags_scratch_offset), sizeof(uint32_t)});
+    }
+    if (pack_time) {
+      plan.copies.push_back({input.time_offset, static_cast<int>(time_scratch_offset), sizeof(uint32_t)});
+    }
+    input_data[i] = msg->data.data();
     if (!input.zero_filled_fields.empty()) {
       zero_filled_field_count_.fetch_add(input.zero_filled_fields.size(), std::memory_order_relaxed);
     }
@@ -1939,7 +1972,7 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
   if (max_points == 0) return nullptr;
 
   std::vector<MotionTransform> motion_transforms;
-  const bool batch_motion = prepareBatchMotionTransforms(msgs, chosen_stamp, source_time_offsets, motion_transforms);
+  bool batch_motion = false;
   const std::size_t total_capacity = max_points * msgs.size();
   int output_time_offset = -1;
   std::vector<cuda::CudaFieldCopy> copy_plan;
@@ -1971,6 +2004,24 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
     return nullptr;
   }
 
+  std::vector<uint32_t> maximum_times;
+  if (motion_compensation_enable_) {
+    std::vector<cuda::CudaInputCloud> inputs;
+    bool needs_reduction = false;
+    for (std::size_t i = 0; i < msgs.size(); ++i) {
+      if (!input_data[i] || !point_counts[i]) continue;
+      const auto& msg = *msgs[i];
+      const bool complete = point_counts[i] == static_cast<size_t>(msg.width) * msg.height;
+      const bool deskewed = i < motion_compensation_deskewed_inputs_.size() && motion_compensation_deskewed_inputs_[i];
+      const bool needs_time = !deskewed || source_objects[i].velocity_offset >= 0;
+      const int time_offset = complete && needs_time && source_time_offsets[i] >= 0 ? packed_time_offset : -1;
+      needs_reduction = needs_reduction || time_offset >= 0;
+      inputs.push_back({input_data[i], point_counts[i], i, needs_packing[i] ? &packing_plans[i] : nullptr, time_offset});
+    }
+    if (needs_reduction && !cuda_context_->prepareInputs(inputs, maximum_times)) return nullptr;
+  }
+  batch_motion = prepareBatchMotionTransforms(msgs, chosen_stamp, source_time_offsets, motion_transforms,
+                                              maximum_times.empty() ? nullptr : &maximum_times);
   for (std::size_t i = 0; i < msgs.size(); ++i) {
     if (!input_data[i] || point_counts[i] == 0) continue;
     const auto& msg = msgs[i];
@@ -2019,7 +2070,8 @@ PointCloudFusion::PointCloudMsg::UniquePtr PointCloudFusion::fusePointCloudBatch
                                  calibrate ? static_cast<int>(output_calibration_field->datatype) : 0,
                                  calibrate ? static_cast<int>(mapping->source.size()) : 0,
                                  calibrate ? mapping->source.data() : nullptr, calibrate ? mapping->target.data() : nullptr,
-                                 batch_motion ? packed_objects[i] : ObjectMotion{})) {
+                                 batch_motion ? packed_objects[i] : ObjectMotion{},
+                                 needs_packing[i] ? &packing_plans[i] : nullptr)) {
       RCLCPP_ERROR(this->get_logger(), "CUDA addCloud failed for input %zu", i);
     }
   }

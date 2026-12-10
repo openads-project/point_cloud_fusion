@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <cuda_runtime.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <stdexcept>
@@ -23,10 +24,11 @@ __device__ inline void storeUint32Unaligned(uint8_t* destination, unsigned int v
 }
 
 template <typename T>
-__device__ inline T loadUnaligned(const uint8_t* source) {
+__device__ inline T loadUnaligned(const uint8_t* source, bool bigendian = false) {
   T value{};
   uint8_t* destination = reinterpret_cast<uint8_t*>(&value);
-  for (int index = 0; index < static_cast<int>(sizeof(T)); ++index) destination[index] = source[index];
+  for (int index = 0; index < static_cast<int>(sizeof(T)); ++index)
+    destination[index] = source[bigendian ? sizeof(T) - 1 - index : index];
   return value;
 }
 
@@ -36,24 +38,24 @@ __device__ inline void storeUnaligned(uint8_t* destination, T value) {
   for (int index = 0; index < static_cast<int>(sizeof(T)); ++index) destination[index] = source[index];
 }
 
-__device__ inline float loadCalibrationValue(const uint8_t* source, int datatype) {
+__device__ inline float loadCalibrationValue(const uint8_t* source, int datatype, bool bigendian = false) {
   switch (datatype) {
     case 1:
-      return loadUnaligned<signed char>(source);
+      return loadUnaligned<signed char>(source, bigendian);
     case 2:
-      return loadUnaligned<unsigned char>(source);
+      return loadUnaligned<unsigned char>(source, bigendian);
     case 3:
-      return loadUnaligned<short>(source);
+      return loadUnaligned<short>(source, bigendian);
     case 4:
-      return loadUnaligned<unsigned short>(source);
+      return loadUnaligned<unsigned short>(source, bigendian);
     case 5:
-      return static_cast<float>(loadUnaligned<int>(source));
+      return static_cast<float>(loadUnaligned<int>(source, bigendian));
     case 6:
-      return static_cast<float>(loadUnaligned<unsigned int>(source));
+      return static_cast<float>(loadUnaligned<unsigned int>(source, bigendian));
     case 7:
-      return loadUnaligned<float>(source);
+      return loadUnaligned<float>(source, bigendian);
     case 8:
-      return static_cast<float>(loadUnaligned<double>(source));
+      return static_cast<float>(loadUnaligned<double>(source, bigendian));
     default:
       return NAN;
   }
@@ -74,12 +76,10 @@ __device__ inline void storeCalibrationValue(uint8_t* destination, int datatype,
       storeUnaligned(destination, static_cast<unsigned short>(fminf(65535.0F, fmaxf(0.0F, roundf(value)))));
       break;
     case 5:
-      storeUnaligned(destination,
-                     static_cast<int>(fmin(2147483647.0, fmax(-2147483648.0, round(static_cast<double>(value))))));
+      storeUnaligned(destination, static_cast<int>(fmin(2147483647.0, fmax(-2147483648.0, round(static_cast<double>(value))))));
       break;
     case 6:
-      storeUnaligned(destination,
-                     static_cast<unsigned int>(fmin(4294967295.0, fmax(0.0, round(static_cast<double>(value))))));
+      storeUnaligned(destination, static_cast<unsigned int>(fmin(4294967295.0, fmax(0.0, round(static_cast<double>(value))))));
       break;
     case 7:
       storeUnaligned(destination, value);
@@ -87,6 +87,48 @@ __device__ inline void storeCalibrationValue(uint8_t* destination, int datatype,
     case 8:
       storeUnaligned(destination, static_cast<double>(value));
       break;
+  }
+}
+
+__global__ void packPointCloudKernel(const uint8_t* source,
+                                     uint8_t* destination,
+                                     size_t count,
+                                     size_t source_step,
+                                     size_t destination_step,
+                                     const uint8_t* point_template,
+                                     const CudaFieldCopy* copies,
+                                     int copy_count,
+                                     const CudaFieldConversion* conversions,
+                                     int conversion_count) {
+  const size_t index = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (index >= count) return;
+  const uint8_t* input = source + index * source_step;
+  uint8_t* output = destination + index * destination_step;
+  for (size_t byte = 0; byte < destination_step; ++byte) output[byte] = point_template[byte];
+  for (int i = 0; i < copy_count; ++i) {
+    const auto& copy = copies[i];
+    for (int byte = 0; byte < copy.size; ++byte) output[copy.dst_offset + byte] = input[copy.src_offset + byte];
+  }
+  for (int i = 0; i < conversion_count; ++i) {
+    const auto& conversion = conversions[i];
+    float value = loadCalibrationValue(input + conversion.src_offset, conversion.src_datatype, conversion.src_bigendian);
+    if (!isfinite(value)) {
+      if (conversion.nonfinite_to_nan)
+        value = NAN;
+      else if (conversion.dst_datatype != 7 && conversion.dst_datatype != 8)
+        value = 0.0F;
+    }
+    uint8_t* field = output + conversion.dst_offset;
+    storeCalibrationValue(field, conversion.dst_datatype, value);
+    if (conversion.dst_bigendian) {
+      const int datatype = conversion.dst_datatype;
+      const int size = datatype <= 2 ? 1 : datatype <= 4 ? 2 : datatype == 8 ? 8 : 4;
+      for (int byte = 0; byte < size / 2; ++byte) {
+        const uint8_t temporary = field[byte];
+        field[byte] = field[size - 1 - byte];
+        field[size - 1 - byte] = temporary;
+      }
+    }
   }
 }
 
@@ -309,6 +351,21 @@ __global__ void fusedTransformKernel(const uint8_t* input_points,
     }                                                                                                                   \
   } while (0)
 
+/** @brief Reduce every measured UINT32 timestamp, including records with invalid XYZ. */
+__global__ void maximumPointTimeKernel(
+    const uint8_t* points, size_t count, size_t point_step, int offset, unsigned int* maximum) {
+  __shared__ unsigned int values[256];
+  const size_t index = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  unsigned int value = index < count ? loadUint32Unaligned(points + index * point_step + offset) : 0U;
+  values[threadIdx.x] = value;
+  __syncthreads();
+  for (unsigned int stride = blockDim.x / 2; stride > 0; stride /= 2) {
+    if (threadIdx.x < stride) values[threadIdx.x] = max(values[threadIdx.x], values[threadIdx.x + stride]);
+    __syncthreads();
+  }
+  if (threadIdx.x == 0) atomicMax(maximum, values[0]);
+}
+
 CudaTransformContext::CudaTransformContext()
     : d_input_points_(nullptr),
       d_accumulated_buffer_(nullptr),
@@ -355,6 +412,17 @@ CudaTransformContext::~CudaTransformContext() {
 }
 
 void CudaTransformContext::cleanup() {
+  if (stream_) cudaStreamSynchronize(static_cast<cudaStream_t>(stream_));
+  if (d_maximum_times_) cudaFree(d_maximum_times_);
+  if (h_maximum_times_pinned_) cudaFreeHost(h_maximum_times_pinned_);
+  d_maximum_times_ = h_maximum_times_pinned_ = nullptr;
+  maximum_times_capacity_ = 0;
+  if (d_raw_input_) cudaFree(d_raw_input_);
+  if (d_packing_copies_) cudaFree(d_packing_copies_);
+  if (d_packing_conversions_) cudaFree(d_packing_conversions_);
+  if (d_point_template_) cudaFree(d_point_template_);
+  d_raw_input_ = d_packing_copies_ = d_packing_conversions_ = d_point_template_ = nullptr;
+  raw_input_capacity_ = packing_copies_capacity_ = packing_conversions_capacity_ = point_template_capacity_ = 0;
   if (d_input_points_) {
     cudaFree(d_input_points_);
     d_input_points_ = nullptr;
@@ -414,6 +482,33 @@ bool CudaTransformContext::ensureOutputCapacity(size_t total_max_points, size_t 
   return true;
 }
 
+bool CudaTransformContext::ensurePackingCapacity() {
+  size_t raw_bytes = 0;
+  size_t copy_bytes = 0;
+  size_t conversion_bytes = 0;
+  size_t template_bytes = 0;
+  for (const auto& input : pending_inputs_) {
+    if (!input.needs_packing) continue;
+    raw_bytes = std::max(raw_bytes, input.size_bytes);
+    copy_bytes = std::max(copy_bytes, input.packing.copies.size() * sizeof(CudaFieldCopy));
+    conversion_bytes = std::max(conversion_bytes, input.packing.conversions.size() * sizeof(CudaFieldConversion));
+    template_bytes = std::max(template_bytes, input.packing.point_template.size());
+  }
+  const auto grow = [](void*& pointer, size_t& capacity, size_t required) {
+    if (required <= capacity) return true;
+    if (pointer) CUDA_CHECK(cudaFree(pointer));
+    pointer = nullptr;
+    capacity = 0;
+    const size_t next_capacity = required + required / 2;
+    CUDA_CHECK(cudaMalloc(&pointer, next_capacity));
+    capacity = next_capacity;
+    return true;
+  };
+  return grow(d_raw_input_, raw_input_capacity_, raw_bytes) && grow(d_packing_copies_, packing_copies_capacity_, copy_bytes) &&
+         grow(d_packing_conversions_, packing_conversions_capacity_, conversion_bytes) &&
+         grow(d_point_template_, point_template_capacity_, template_bytes);
+}
+
 bool CudaTransformContext::resetBatch(size_t total_max_points,
                                       size_t max_single_cloud_points,
                                       size_t input_point_step,
@@ -460,6 +555,7 @@ bool CudaTransformContext::resetBatch(size_t total_max_points,
   if (slot_size_points_ == 0) slot_size_points_ = 1;
   num_slots_ = (slot_size_points_ > 0) ? (total_max_points / slot_size_points_) : 0;
 
+  inputs_uploaded_ = false;
   pending_inputs_.clear();
   host_metadata_.clear();
 
@@ -521,9 +617,17 @@ bool CudaTransformContext::addCloud(const uint8_t* input_data,
                                     int calibration_knot_count,
                                     const float* calibration_source,
                                     const float* calibration_target,
-                                    const ObjectMotion& object_motion) {
+                                    const ObjectMotion& object_motion,
+                                    const CudaPackingPlan* packing_plan) {
   if (num_points == 0) return true;
 
+  if (inputs_uploaded_) {
+    const auto found = std::find_if(pending_inputs_.begin(), pending_inputs_.end(), [&](const auto& input) {
+      return input.slot_index == slot_index && input.data == input_data &&
+             input.size_bytes == num_points * (packing_plan ? packing_plan->input_point_step : current_input_point_step_);
+    });
+    if (found == pending_inputs_.end()) return false;
+  }
   // Compute strided sampling parameters for uniform spatial distribution
   const int total_points = static_cast<int>(num_points);
   int num_samples;
@@ -592,14 +696,108 @@ bool CudaTransformContext::addCloud(const uint8_t* input_data,
   }
   host_metadata_[slot_index] = meta;
 
-  // Queue input for upload
-  InputCloudInfo info;
-  info.data = input_data;
-  info.size_bytes = num_points * current_input_point_step_;
-  info.slot_index = slot_index;
-  pending_inputs_.push_back(info);
+  if (!inputs_uploaded_) {
+    // Queue input for upload
+    InputCloudInfo info;
+    info.data = input_data;
+    info.size_bytes = num_points * (packing_plan ? packing_plan->input_point_step : current_input_point_step_);
+    info.slot_index = slot_index;
+    info.needs_packing = packing_plan != nullptr;
+    if (packing_plan) info.packing = *packing_plan;
+    pending_inputs_.push_back(info);
+  }
 
   return true;
+}
+
+bool CudaTransformContext::uploadInputs(std::vector<uint32_t>* maximum_times) {
+  auto stream = static_cast<cudaStream_t>(stream_);
+  if (!ensurePackingCapacity()) return false;
+  // 1. Upload all pending inputs to their slots
+  for (const auto& info : pending_inputs_) {
+    size_t dest_offset_bytes = info.slot_index * slot_size_points_ * current_input_point_step_;
+
+    if (!info.needs_packing) {
+      CUDA_CHECK(
+          cudaMemcpyAsync(d_input_points_ + dest_offset_bytes, info.data, info.size_bytes, cudaMemcpyHostToDevice, stream));
+      continue;
+    }
+    const auto& plan = info.packing;
+    CUDA_CHECK(cudaMemcpyAsync(d_raw_input_, info.data, info.size_bytes, cudaMemcpyHostToDevice, stream));
+    CUDA_CHECK(cudaMemcpyAsync(d_point_template_, plan.point_template.data(), plan.point_template.size(), cudaMemcpyHostToDevice,
+                               stream));
+    if (!plan.copies.empty()) {
+      CUDA_CHECK(cudaMemcpyAsync(d_packing_copies_, plan.copies.data(), plan.copies.size() * sizeof(CudaFieldCopy),
+                                 cudaMemcpyHostToDevice, stream));
+    }
+    if (!plan.conversions.empty()) {
+      CUDA_CHECK(cudaMemcpyAsync(d_packing_conversions_, plan.conversions.data(),
+                                 plan.conversions.size() * sizeof(CudaFieldConversion), cudaMemcpyHostToDevice, stream));
+    }
+    const size_t count = info.size_bytes / plan.input_point_step;
+    packPointCloudKernel<<<(count + 255) / 256, 256, 0, stream>>>(
+        static_cast<const uint8_t*>(d_raw_input_), d_input_points_ + dest_offset_bytes, count, plan.input_point_step,
+        current_input_point_step_, static_cast<const uint8_t*>(d_point_template_),
+        static_cast<const CudaFieldCopy*>(d_packing_copies_), static_cast<int>(plan.copies.size()),
+        static_cast<const CudaFieldConversion*>(d_packing_conversions_), static_cast<int>(plan.conversions.size()));
+    CUDA_CHECK(cudaGetLastError());
+  }
+
+  if (maximum_times && num_slots_ > 0) {
+    if (num_slots_ > maximum_times_capacity_) {
+      if (d_maximum_times_) CUDA_CHECK(cudaFree(d_maximum_times_));
+      if (h_maximum_times_pinned_) CUDA_CHECK(cudaFreeHost(h_maximum_times_pinned_));
+      d_maximum_times_ = h_maximum_times_pinned_ = nullptr;
+      maximum_times_capacity_ = 0;
+      CUDA_CHECK(cudaMalloc(&d_maximum_times_, num_slots_ * sizeof(uint32_t)));
+      CUDA_CHECK(cudaMallocHost(&h_maximum_times_pinned_, num_slots_ * sizeof(uint32_t)));
+      maximum_times_capacity_ = num_slots_;
+    }
+    CUDA_CHECK(cudaMemsetAsync(d_maximum_times_, 0, num_slots_ * sizeof(uint32_t), stream));
+    for (const auto& input : pending_inputs_) {
+      if (input.time_offset < 0) continue;
+      const size_t count = input.size_bytes / (input.needs_packing ? input.packing.input_point_step : current_input_point_step_);
+      if (!count) continue;
+      maximumPointTimeKernel<<<(count + 255) / 256, 256, 0, stream>>>(
+          d_input_points_ + input.slot_index * slot_size_points_ * current_input_point_step_, count, current_input_point_step_,
+          input.time_offset, static_cast<unsigned int*>(d_maximum_times_) + input.slot_index);
+      CUDA_CHECK(cudaGetLastError());
+    }
+    CUDA_CHECK(cudaMemcpyAsync(h_maximum_times_pinned_, d_maximum_times_, num_slots_ * sizeof(uint32_t), cudaMemcpyDeviceToHost,
+                               stream));
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+    const auto* values = static_cast<const uint32_t*>(h_maximum_times_pinned_);
+    maximum_times->assign(values, values + num_slots_);
+  }
+  if (maximum_times && num_slots_ == 0) maximum_times->clear();
+  inputs_uploaded_ = true;
+  return true;
+}
+
+bool CudaTransformContext::prepareInputs(const std::vector<CudaInputCloud>& inputs, std::vector<uint32_t>& maximum_times) {
+  if (inputs_uploaded_ || !pending_inputs_.empty() || !host_metadata_.empty()) return false;
+  std::vector<InputCloudInfo> staged;
+  staged.reserve(inputs.size());
+  for (const auto& input : inputs) {
+    if (!input.num_points) continue;
+    if (!input.data || input.slot_index >= num_slots_ || input.num_points > slot_size_points_) return false;
+    if (input.time_offset >= 0 && static_cast<size_t>(input.time_offset) + sizeof(uint32_t) > current_input_point_step_)
+      return false;
+    if (std::any_of(staged.begin(), staged.end(), [&](const auto& value) { return value.slot_index == input.slot_index; }))
+      return false;
+    const size_t stride = input.packing_plan ? input.packing_plan->input_point_step : current_input_point_step_;
+    if (stride == 0) return false;
+    InputCloudInfo info;
+    info.data = input.data;
+    info.size_bytes = input.num_points * stride;
+    info.slot_index = input.slot_index;
+    info.needs_packing = input.packing_plan != nullptr;
+    if (input.packing_plan) info.packing = *input.packing_plan;
+    info.time_offset = input.time_offset;
+    staged.push_back(std::move(info));
+  }
+  pending_inputs_ = std::move(staged);
+  return uploadInputs(&maximum_times);
 }
 
 bool CudaTransformContext::getBatchOutput(std::vector<uint8_t>& output_data, size_t& valid_count) {
@@ -610,13 +808,7 @@ bool CudaTransformContext::getBatchOutput(std::vector<uint8_t>& output_data, siz
 
   cudaStream_t stream = static_cast<cudaStream_t>(stream_);
 
-  // 1. Upload all pending inputs to their slots
-  for (const auto& info : pending_inputs_) {
-    size_t dest_offset_bytes = info.slot_index * slot_size_points_ * current_input_point_step_;
-
-    CUDA_CHECK(cudaMemcpyAsync(d_input_points_ + dest_offset_bytes, info.data, info.size_bytes, cudaMemcpyHostToDevice, stream));
-  }
-
+  if (!inputs_uploaded_ && !uploadInputs(nullptr)) return false;
   // 2. Upload metadata
   size_t meta_count = host_metadata_.size();
   CloudMetadata* pinned_meta = static_cast<CloudMetadata*>(h_cloud_metadata_pinned_);
@@ -624,6 +816,8 @@ bool CudaTransformContext::getBatchOutput(std::vector<uint8_t>& output_data, siz
 
   CUDA_CHECK(cudaMemcpyAsync(d_cloud_metadata_, pinned_meta, meta_count * sizeof(CloudMetadata), cudaMemcpyHostToDevice, stream));
 
+  // Trailing staged inputs without accepted transform metadata must not reuse
+  // device metadata from an earlier batch.
   // 3. Launch Fused Kernel
   int threads_per_block = 256;
   int total_slot_points = static_cast<int>(num_slots_ * slot_size_points_);
@@ -631,7 +825,7 @@ bool CudaTransformContext::getBatchOutput(std::vector<uint8_t>& output_data, siz
 
   fusedTransformKernel<<<num_blocks, threads_per_block, 0, stream>>>(
       d_input_points_, d_accumulated_buffer_, d_global_count_, static_cast<CloudMetadata*>(d_cloud_metadata_),
-      static_cast<CudaFieldCopy*>(d_copy_plan_), num_copy_ops_, static_cast<int>(num_slots_), static_cast<int>(slot_size_points_),
+      static_cast<CudaFieldCopy*>(d_copy_plan_), num_copy_ops_, static_cast<int>(meta_count), static_cast<int>(slot_size_points_),
       static_cast<int>(current_input_point_step_), static_cast<int>(current_output_point_step_), current_src_x_offset_,
       current_src_y_offset_, current_src_z_offset_, current_dst_x_offset_, current_dst_y_offset_, current_dst_z_offset_,
       current_dst_time_offset_, current_x_min_, current_x_max_, current_y_min_, current_y_max_, current_z_min_, current_z_max_,

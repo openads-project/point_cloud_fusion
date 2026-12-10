@@ -1,35 +1,53 @@
 /**:
   ros__parameters:
+    use_sim_time: true
     target_frame: base_link
     input_topics:
-      - /demo/points/fl
-      - /demo/points/fr
-      - /demo/points/rl
-      - /demo/points/rr
-    input_transport_hints:
-      - raw
-      - raw
-      - raw
-      - raw
-
-    sync_queue_size: 3
-    max_time_diff_sec: 0.01
+      - /drivers/ouster_lidar_fl/points
+      - /drivers/ouster_lidar_fr/points
+      - /drivers/ouster_lidar_rl/points
+      - /drivers/ouster_lidar_rr/points
+      - /drivers/aeva_lidar/point_cloud
+    input_transport_hints: [cloudini, cloudini, cloudini, cloudini, cloudini]
+    sync_queue_size: 5
+    max_time_diff_sec: 0.04
     output_queue_size: 1
     age_penalty: 0.1
     use_cuda: true
-    fixed_points_per_input_cloud: 50000
-    output_fields: # Determine which fields to include in the output point cloud (all if not set)
-      - "x"
-      - "y"
-      - "z"
-      - "intensity"
-      - "reflectivity"
+    fixed_points_per_input_cloud: 0
+    output_fields: ["x", "y", "z", "reflectivity", "velocity"]
+    # Ouster has no measured velocity: leave missing float values as NaN.
+    output_stamp_mode: input0
+    motion_compensation:
+      enable: true
+      fixed_frame: map
+      time_field: t
+      # Recording-time drivers publish raw XYZ; Aeva velocity is ego-compensated.
+      # Recheck these entries when replacing the recording.
+      deskewed_inputs: [false, false, false, false, false]
+      tf_timeout_sec: 0.1
+    object_motion_compensation:
+      # Use Aeva's measured radial velocity.
+      enable: true
+      velocity_field: velocity
+      velocity_fields: ["", "", "", "", velocity]
+      doppler_sign: 1.0
+      max_time_offset_sec: 0.2
+      max_speed_mps: 100.0
+      invalid_flags_field: point_flags_msb
+      # High word: invalid measurement (bit 0) or Doppler ambiguity (bit 14).
+      invalid_flags_mask: 16385
     range_limits:
       enable: false
-      x_min: -1000.0
-      x_max: 1000.0
-      y_min: -1000.0
-      y_max: 1000.0
-      z_min: -20.0
-      z_max: 20.0
-    output_stamp_mode: earliest
+    feature_calibration:
+      enable: true
+      reset_on_time_jump: true
+      mode: distribution
+      field: reflectivity
+      leading_inputs: [/drivers/ouster_lidar_fl/points, /drivers/ouster_lidar_fr/points]
+      follower_inputs: [/drivers/aeva_lidar/point_cloud]
+      samples_per_cloud: 2048
+      window_samples: 100000
+      minimum_samples: 20000
+      quantiles: 64
+      update_interval_sec: 3.0

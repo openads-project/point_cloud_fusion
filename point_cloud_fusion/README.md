@@ -69,6 +69,7 @@ flowchart LR
 | `max_time_diff_sec` | `float` | `0.05` | Maximum timestamp spread across a synchronized input batch in seconds |
 | `age_penalty` | `float` | `0.1` | Age penalty used by the approximate-time synchronizer |
 | `feature_calibration.enable` | `bool` | `false` | Continuously map follower feature distributions to the pooled, unchanged leader distribution |
+| `feature_calibration.reset_on_time_jump` | `bool` | `true` | Reset calibration samples and mappings on backward ROS-time jumps; set false to retain calibration across bag loops |
 | `feature_calibration.mode` | `string` | `"distribution"` | Calibration algorithm; currently only continuous distribution mapping is supported |
 | `feature_calibration.field` | `string` | `"reflectivity"` | Scalar field to calibrate, typically reflectivity or intensity |
 | `feature_calibration.leading_inputs` | `string[]` | `[]` | Input topics that form the unchanged reference distribution |
