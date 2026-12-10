@@ -1193,16 +1193,36 @@ TEST_P(HeterogeneousFusion, ObjectMotionIsDisabledDuringTfFallback) {
          rclcpp::Parameter("object_motion_compensation.enable", true)});
   if (IsSkipped() || HasFatalFailure()) return;
   fuse(objectCloud());
-  checkObjectPoint(20, 10.0F);
+  for (const float intensity : {20.0F, 21.0F, 22.0F, 23.0F}) checkObjectPoint(intensity, 10.0F);
   tf2_ros::StaticTransformBroadcaster broadcaster(driver_);
   geometry_msgs::msg::TransformStamped transform;
   transform.header.frame_id = "missing";
   transform.child_frame_id = "base_link";
   transform.transform.rotation.w = 1.0;
   broadcaster.sendTransform(transform);
-  executor_->spin_all(100ms);
-  fuse(objectCloud());
+  // TF delivery is asynchronous. Wait for a corrected batch rather than
+  // assuming spin_all() has delivered the transform to the listener thread.
+  const auto deadline = std::chrono::steady_clock::now() + 5s;
+  bool recovered = false;
+  do {
+    fuse(objectCloud());
+    if (HasFatalFailure()) return;
+    const auto* intensity = point_cloud_fusion::detail::findField(*output_, "intensity");
+    const auto* x = point_cloud_fusion::detail::findField(*output_, "x");
+    ASSERT_NE(intensity, nullptr);
+    ASSERT_NE(x, nullptr);
+    for (std::size_t point = 0; point < output_->width; ++point) {
+      if (read<float>(*output_, point, intensity->offset) == 20.0F) {
+        recovered = std::abs(read<float>(*output_, point, x->offset) - 9.5F) <= 2.0e-5F;
+        break;
+      }
+    }
+  } while (!recovered && std::chrono::steady_clock::now() < deadline);
+  ASSERT_TRUE(recovered) << "Object-motion compensation did not recover after TF became available";
   checkObjectPoint(20, 9.5F);
+  checkObjectPoint(21, 10.0F);
+  checkObjectPoint(22, 10.5F);
+  checkObjectPoint(23, 10.0F);
 }
 
 TEST_P(HeterogeneousFusion, MissingTfWaitIsBoundedWhileRosTimeIsPaused) {
