@@ -1,17 +1,14 @@
 var searchData=
 [
-  ['sample_5fsequences_5f_0',['sample_sequences_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#a5b5375163f9757c932adc647bd098a5e',1,'point_cloud_fusion::DistributionFeatureCalibrator']]],
-  ['sampled_5finputs_5f_1',['sampled_inputs_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#a5aaffba49f2b72f3375c5e2ab47eba7a',1,'point_cloud_fusion::DistributionFeatureCalibrator']]],
-  ['samples_5f_2',['samples_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#a733e69b0061bf0f0a9f803a0bb67da99',1,'point_cloud_fusion::DistributionFeatureCalibrator']]],
-  ['samples_5fper_5fcloud_3',['samples_per_cloud',['../structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a557586ccdd1f9605581c2a224537124f',1,'point_cloud_fusion::DistributionFeatureCalibrator::Config']]],
-  ['setup_5ftimer_5f_4',['setup_timer_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a636bfde12efa2709974b84aa4494db40',1,'point_cloud_fusion::PointCloudFusion']]],
-  ['skipped_5fcloud_5fcount_5f_5',['skipped_cloud_count_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a28a0305c94ba78f368f7d56a40a56b35',1,'point_cloud_fusion::PointCloudFusion']]],
-  ['source_6',['source',['../structpoint__cloud__fusion_1_1FeatureMapping.html#ac629905499628d5a0e8a4fabc6bfd176',1,'point_cloud_fusion::FeatureMapping']]],
-  ['source_5fdatatype_7',['source_datatype',['../structpoint__cloud__fusion_1_1detail_1_1FieldConversion.html#a8fb96f2d060349add116b93a19c0ee48',1,'point_cloud_fusion::detail::FieldConversion']]],
-  ['source_5foffset_8',['source_offset',['../structpoint__cloud__fusion_1_1detail_1_1FieldCopy.html#a5fcfd71a18084e38aa579e93bb23156e',1,'point_cloud_fusion::detail::FieldCopy::source_offset'],['../structpoint__cloud__fusion_1_1detail_1_1FieldConversion.html#a5ac1a467df467b13625d1a1c3762949d',1,'point_cloud_fusion::detail::FieldConversion::source_offset']]],
-  ['start_5fquaternion_9',['start_quaternion',['../structpoint__cloud__fusion_1_1MotionTransform.html#a1cbee2dbcc3b587625b2734b242ba76f',1,'point_cloud_fusion::MotionTransform']]],
-  ['start_5ftranslation_10',['start_translation',['../structpoint__cloud__fusion_1_1MotionTransform.html#a782ca63f8ac71d6f78005ea9bfc36712',1,'point_cloud_fusion::MotionTransform']]],
-  ['stop_5f_11',['stop_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#ae56f4087cf8e2634e77db6682478df99',1,'point_cloud_fusion::DistributionFeatureCalibrator']]],
-  ['sync_5fqueue_5fsize_5f_12',['sync_queue_size_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a1f1cf07d29d7175dc219be551422898e',1,'point_cloud_fusion::PointCloudFusion']]],
-  ['synchronizer_5f_13',['synchronizer_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#aaa5972ce5b6bd607d511885fffa09a3e',1,'point_cloud_fusion::PointCloudFusion']]]
+  ['range_5flimits_5fenable_5f_0',['range_limits_enable_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a54123097d83739767f16ba2d616cebfa',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fx_5fmax_5f_1',['range_limits_x_max_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a5aefa49f41b68b03670e82bb3e35bd65',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fx_5fmin_5f_2',['range_limits_x_min_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a12fe8bdd4c25dd76fba1001031313e1d',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fy_5fmax_5f_3',['range_limits_y_max_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a1db2a49fb13929a924eb62939de38f07',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fy_5fmin_5f_4',['range_limits_y_min_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#afb8e1a0d7431890e71df85336757da84',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fz_5fmax_5f_5',['range_limits_z_max_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a99c75fd51dc3be9a9b004818ca3d0366',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['range_5flimits_5fz_5fmin_5f_6',['range_limits_z_min_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#a050eff850c933bc7bdc9c5129c5ee921',1,'point_cloud_fusion::PointCloudFusion']]],
+  ['ray_5forigin_5fmax_5ftime_5foffset_7',['ray_origin_max_time_offset',['../structpoint__cloud__fusion_1_1MotionTransform.html#a8fa6712dcc830020253fdf02d828d9ce',1,'point_cloud_fusion::MotionTransform::ray_origin_max_time_offset'],['../structpoint__cloud__fusion_1_1ObjectMotion.html#a5618634fab017b37f366970442cf89e2',1,'point_cloud_fusion::ObjectMotion::ray_origin_max_time_offset']]],
+  ['reference_5foffset_5fsec_8',['reference_offset_sec',['../structpoint__cloud__fusion_1_1ObjectMotion.html#ab611c9431c837c87bf825a25cd18072c',1,'point_cloud_fusion::ObjectMotion']]],
+  ['rejection_5freason_9',['rejection_reason',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#a03f1162dbfb0f3cd61eb0de7956ef0be',1,'point_cloud_fusion::detail::InputLayout']]],
+  ['rotation_5f_10',['rotation_',['../test__cuda__staging_8cpp.html#a2dcdf1eaed2a20134dbf5f7db1737fff',1,'test_cuda_staging.cpp']]]
 ];

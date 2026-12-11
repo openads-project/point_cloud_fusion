@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['x_5foffset_0',['x_offset',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#a313778bbfe0c4f87039d14f6bb3c5d90',1,'point_cloud_fusion::detail::InputLayout::x_offset'],['../structpoint__cloud__fusion_1_1detail_1_1BatchLayout.html#a5ae5ba300f64cfc0e6b10ef6797c66ff',1,'point_cloud_fusion::detail::BatchLayout::x_offset']]]
+  ['whole_5fpoint_5fcopy_0',['whole_point_copy',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#aab2a3500aa39d8ed1be22235c8ac48dd',1,'point_cloud_fusion::detail::InputLayout']]],
+  ['window_5fsamples_1',['window_samples',['../structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a5c9b26cab24fb82b2d94554af9b06fc3',1,'point_cloud_fusion::DistributionFeatureCalibrator::Config']]],
+  ['worker_5f_2',['worker_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#ac31283c044f75f045129848a2ce153f8',1,'point_cloud_fusion::DistributionFeatureCalibrator']]]
 ];

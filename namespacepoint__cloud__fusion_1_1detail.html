@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">point_cloud_fusion<span id="projectnumber">&#160;v1.6.1</span>
+   <div id="projectname">point_cloud_fusion<span id="projectnumber">&#160;v1.6.2</span>
    </div>
   </td>
  </tr>
@@ -220,7 +220,7 @@ template&lt;std::size_t N&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00861">861</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00878">878</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
 
 </div>
 </div>
@@ -238,7 +238,7 @@ template&lt;std::size_t N&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00864">864</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00881">881</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
 
 </div>
 </div>
@@ -493,10 +493,10 @@ template&lt;std::size_t N&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00891">891</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  891</span>                                                                                                                   {</div>
-<div class="line"><span class="lineno">  892</span>  connectInputsImpl&lt;N&gt;(sync, subs, std::make_index_sequence&lt;N&gt;{});</div>
-<div class="line"><span class="lineno">  893</span>}</div>
+<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00908">908</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  908</span>                                                                                                                   {</div>
+<div class="line"><span class="lineno">  909</span>  connectInputsImpl&lt;N&gt;(sync, subs, std::make_index_sequence&lt;N&gt;{});</div>
+<div class="line"><span class="lineno">  910</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -542,11 +542,11 @@ template&lt;std::size_t N, std::size_t... Is&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00876">876</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  878</span>                                                   {</div>
-<div class="line"><span class="lineno">  879</span>  <span class="comment">// Fan the subscriber filters into the synchronizer inputs.</span></div>
-<div class="line"><span class="lineno">  880</span>  sync.connectInput(*subs[Is]...);</div>
-<div class="line"><span class="lineno">  881</span>}</div>
+<p class="definition">Definition at line <a class="el" href="point__cloud__fusion_8cpp_source.html#l00893">893</a> of file <a class="el" href="point__cloud__fusion_8cpp_source.html">point_cloud_fusion.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  895</span>                                                   {</div>
+<div class="line"><span class="lineno">  896</span>  <span class="comment">// Fan the subscriber filters into the synchronizer inputs.</span></div>
+<div class="line"><span class="lineno">  897</span>  sync.connectInput(*subs[Is]...);</div>
+<div class="line"><span class="lineno">  898</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>

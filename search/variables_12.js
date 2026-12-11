@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['valid_0',['valid',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#abd0969525612c240137d5868b9283b90',1,'point_cloud_fusion::detail::InputLayout']]],
-  ['velocity_5fdatatype_1',['velocity_datatype',['../structpoint__cloud__fusion_1_1ObjectMotion.html#a07b333f1fe871c20889e93a381632a06',1,'point_cloud_fusion::ObjectMotion']]],
-  ['velocity_5foffset_2',['velocity_offset',['../structpoint__cloud__fusion_1_1ObjectMotion.html#aae0ffdbbc20e9ecc6be38fb3d7c486a5',1,'point_cloud_fusion::ObjectMotion']]]
+  ['unused_5ffill_5ffields_0',['unused_fill_fields',['../structpoint__cloud__fusion_1_1detail_1_1BatchLayout.html#a659f48d8105b2786be688e0c2a308450',1,'point_cloud_fusion::detail::BatchLayout']]],
+  ['update_5finterval_5fsec_1',['update_interval_sec',['../structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a13b6e23371ce44c697b4bb4254d727fa',1,'point_cloud_fusion::DistributionFeatureCalibrator::Config']]],
+  ['use_5fcuda_5f_2',['use_cuda_',['../classpoint__cloud__fusion_1_1PointCloudFusion.html#aca7b08eb5c6335c09a53ab16c2b441fc',1,'point_cloud_fusion::PointCloudFusion']]]
 ];

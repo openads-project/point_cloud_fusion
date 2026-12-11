@@ -1,5 +1,6 @@
 var namespacepoint__cloud__fusion =
 [
+    [ "cuda", "namespacepoint__cloud__fusion_1_1cuda.html", null ],
     [ "detail", "namespacepoint__cloud__fusion_1_1detail.html", "namespacepoint__cloud__fusion_1_1detail" ],
     [ "DistributionFeatureCalibrator", "classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html", "classpoint__cloud__fusion_1_1DistributionFeatureCalibrator" ],
     [ "FeatureMapping", "structpoint__cloud__fusion_1_1FeatureMapping.html", "structpoint__cloud__fusion_1_1FeatureMapping" ],

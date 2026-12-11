@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">point_cloud_fusion<span id="projectnumber">&#160;v1.6.1</span>
+   <div id="projectname">point_cloud_fusion<span id="projectnumber">&#160;v1.6.2</span>
    </div>
   </td>
  </tr>
@@ -143,6 +143,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7da7b98c6b2cafbbaafbd93f721846d0" id="r_a7da7b98c6b2cafbbaafbd93f721846d0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html">DistributionFeatureCalibrator</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7da7b98c6b2cafbbaafbd93f721846d0">operator=</a> (<a class="el" href="classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html">DistributionFeatureCalibrator</a> &amp;&amp;)=delete</td></tr>
 <tr class="memdesc:a7da7b98c6b2cafbbaafbd93f721846d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distribution calibrators cannot be move-assigned.  <br /></td></tr>
 <tr class="separator:a7da7b98c6b2cafbbaafbd93f721846d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf0a14d49e3dfe382baff476efcfdd0c" id="r_acf0a14d49e3dfe382baff476efcfdd0c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf0a14d49e3dfe382baff476efcfdd0c">reset</a> ()</td></tr>
+<tr class="memdesc:acf0a14d49e3dfe382baff476efcfdd0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear queued samples and mappings; invalidate any in-flight update.  <br /></td></tr>
+<tr class="separator:acf0a14d49e3dfe382baff476efcfdd0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5ed713a606e24d68fbb8f5f332d58e19" id="r_a5ed713a606e24d68fbb8f5f332d58e19"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ed713a606e24d68fbb8f5f332d58e19">enqueue</a> (const std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; &amp;clouds)</td></tr>
 <tr class="memdesc:a5ed713a606e24d68fbb8f5f332d58e19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Queue the newest synchronized cloud batch for background sampling.  <br /></td></tr>
 <tr class="separator:a5ed713a606e24d68fbb8f5f332d58e19"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -164,9 +167,9 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a300280948a47f80291909825b9369ecb" id="r_a300280948a47f80291909825b9369ecb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a300280948a47f80291909825b9369ecb">process</a> (const std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; &amp;clouds)</td></tr>
 <tr class="memdesc:a300280948a47f80291909825b9369ecb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sample one synchronized batch into the rolling distributions.  <br /></td></tr>
 <tr class="separator:a300280948a47f80291909825b9369ecb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a59891ddd67ebdece9a16c7334a855f2b" id="r_a59891ddd67ebdece9a16c7334a855f2b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59891ddd67ebdece9a16c7334a855f2b">updateMappings</a> ()</td></tr>
-<tr class="memdesc:a59891ddd67ebdece9a16c7334a855f2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recompute follower mappings from the current sample windows.  <br /></td></tr>
-<tr class="separator:a59891ddd67ebdece9a16c7334a855f2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa00cbd9dcfe6adebcce0a6d92b5b56db" id="r_aa00cbd9dcfe6adebcce0a6d92b5b56db"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa00cbd9dcfe6adebcce0a6d92b5b56db">updateMappings</a> (std::uint64_t generation)</td></tr>
+<tr class="memdesc:aa00cbd9dcfe6adebcce0a6d92b5b56db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recompute follower mappings from the current sample windows.  <br /></td></tr>
+<tr class="separator:aa00cbd9dcfe6adebcce0a6d92b5b56db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -192,6 +195,8 @@ Private Attributes</h2></td></tr>
 <tr class="separator:a0204a5793f4cf5e751a69330ff1d8956"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adfc78489941fc91fb69f0fceb11b3c02" id="r_adfc78489941fc91fb69f0fceb11b3c02"><td class="memItemLeft" align="right" valign="top">std::vector&lt; PointCloudMsg::ConstSharedPtr &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a></td></tr>
 <tr class="separator:adfc78489941fc91fb69f0fceb11b3c02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b21458cc89c085d3bebeb46e49b85e4" id="r_a6b21458cc89c085d3bebeb46e49b85e4"><td class="memItemLeft" align="right" valign="top">std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a> {0}</td></tr>
+<tr class="separator:a6b21458cc89c085d3bebeb46e49b85e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae56f4087cf8e2634e77db6682478df99" id="r_ae56f4087cf8e2634e77db6682478df99"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae56f4087cf8e2634e77db6682478df99">stop_</a> {false}</td></tr>
 <tr class="separator:ae56f4087cf8e2634e77db6682478df99"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac31283c044f75f045129848a2ce153f8" id="r_ac31283c044f75f045129848a2ce153f8"><td class="memItemLeft" align="right" valign="top">std::thread&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac31283c044f75f045129848a2ce153f8">worker_</a></td></tr>
@@ -286,15 +291,15 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  161</span>  }</div>
 <div class="line"><span class="lineno">  162</span>  <a class="code hl_variable" href="#ac31283c044f75f045129848a2ce153f8">worker_</a> = std::thread(&amp;<a class="code hl_function" href="#a4b5c7c657b013f86ee09bad24fb6e539">DistributionFeatureCalibrator::run</a>, <span class="keyword">this</span>);</div>
 <div class="line"><span class="lineno">  163</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a33a8e5144e2a4392403cee643851e9da"><div class="ttname"><a href="#a33a8e5144e2a4392403cee643851e9da">point_cloud_fusion::DistributionFeatureCalibrator::mappings_</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; const FeatureMapping &gt; &gt; mappings_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00137">feature_calibration.hpp:137</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a4b5c7c657b013f86ee09bad24fb6e539"><div class="ttname"><a href="#a4b5c7c657b013f86ee09bad24fb6e539">point_cloud_fusion::DistributionFeatureCalibrator::run</a></div><div class="ttdeci">void run()</div><div class="ttdoc">Consume queued batches until shutdown is requested.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00211">feature_calibration.cpp:211</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5aaffba49f2b72f3375c5e2ab47eba7a"><div class="ttname"><a href="#a5aaffba49f2b72f3375c5e2ab47eba7a">point_cloud_fusion::DistributionFeatureCalibrator::sampled_inputs_</a></div><div class="ttdeci">std::vector&lt; bool &gt; sampled_inputs_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00131">feature_calibration.hpp:131</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5b5375163f9757c932adc647bd098a5e"><div class="ttname"><a href="#a5b5375163f9757c932adc647bd098a5e">point_cloud_fusion::DistributionFeatureCalibrator::sample_sequences_</a></div><div class="ttdeci">std::vector&lt; std::uint64_t &gt; sample_sequences_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00132">feature_calibration.hpp:132</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5e80fa70160907425826bfd38052edb3"><div class="ttname"><a href="#a5e80fa70160907425826bfd38052edb3">point_cloud_fusion::DistributionFeatureCalibrator::log_callback_</a></div><div class="ttdeci">LogCallback log_callback_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00130">feature_calibration.hpp:130</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a733e69b0061bf0f0a9f803a0bb67da99"><div class="ttname"><a href="#a733e69b0061bf0f0a9f803a0bb67da99">point_cloud_fusion::DistributionFeatureCalibrator::samples_</a></div><div class="ttdeci">std::vector&lt; std::deque&lt; float &gt; &gt; samples_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00133">feature_calibration.hpp:133</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ac31283c044f75f045129848a2ce153f8"><div class="ttname"><a href="#ac31283c044f75f045129848a2ce153f8">point_cloud_fusion::DistributionFeatureCalibrator::worker_</a></div><div class="ttdeci">std::thread worker_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00143">feature_calibration.hpp:143</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ad1d09c0ef75ce754eb901df859764d7b"><div class="ttname"><a href="#ad1d09c0ef75ce754eb901df859764d7b">point_cloud_fusion::DistributionFeatureCalibrator::config_</a></div><div class="ttdeci">Config config_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00129">feature_calibration.hpp:129</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_af59c6815a2c901d940701d570d0b40b8"><div class="ttname"><a href="#af59c6815a2c901d940701d570d0b40b8">point_cloud_fusion::DistributionFeatureCalibrator::mapping_announced_</a></div><div class="ttdeci">std::vector&lt; bool &gt; mapping_announced_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00134">feature_calibration.hpp:134</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a33a8e5144e2a4392403cee643851e9da"><div class="ttname"><a href="#a33a8e5144e2a4392403cee643851e9da">point_cloud_fusion::DistributionFeatureCalibrator::mappings_</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; const FeatureMapping &gt; &gt; mappings_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00140">feature_calibration.hpp:140</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a4b5c7c657b013f86ee09bad24fb6e539"><div class="ttname"><a href="#a4b5c7c657b013f86ee09bad24fb6e539">point_cloud_fusion::DistributionFeatureCalibrator::run</a></div><div class="ttdeci">void run()</div><div class="ttdoc">Consume queued batches until shutdown is requested.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00221">feature_calibration.cpp:221</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5aaffba49f2b72f3375c5e2ab47eba7a"><div class="ttname"><a href="#a5aaffba49f2b72f3375c5e2ab47eba7a">point_cloud_fusion::DistributionFeatureCalibrator::sampled_inputs_</a></div><div class="ttdeci">std::vector&lt; bool &gt; sampled_inputs_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00134">feature_calibration.hpp:134</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5b5375163f9757c932adc647bd098a5e"><div class="ttname"><a href="#a5b5375163f9757c932adc647bd098a5e">point_cloud_fusion::DistributionFeatureCalibrator::sample_sequences_</a></div><div class="ttdeci">std::vector&lt; std::uint64_t &gt; sample_sequences_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00135">feature_calibration.hpp:135</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a5e80fa70160907425826bfd38052edb3"><div class="ttname"><a href="#a5e80fa70160907425826bfd38052edb3">point_cloud_fusion::DistributionFeatureCalibrator::log_callback_</a></div><div class="ttdeci">LogCallback log_callback_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00133">feature_calibration.hpp:133</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a733e69b0061bf0f0a9f803a0bb67da99"><div class="ttname"><a href="#a733e69b0061bf0f0a9f803a0bb67da99">point_cloud_fusion::DistributionFeatureCalibrator::samples_</a></div><div class="ttdeci">std::vector&lt; std::deque&lt; float &gt; &gt; samples_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00136">feature_calibration.hpp:136</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ac31283c044f75f045129848a2ce153f8"><div class="ttname"><a href="#ac31283c044f75f045129848a2ce153f8">point_cloud_fusion::DistributionFeatureCalibrator::worker_</a></div><div class="ttdeci">std::thread worker_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00147">feature_calibration.hpp:147</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ad1d09c0ef75ce754eb901df859764d7b"><div class="ttname"><a href="#ad1d09c0ef75ce754eb901df859764d7b">point_cloud_fusion::DistributionFeatureCalibrator::config_</a></div><div class="ttdeci">Config config_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00132">feature_calibration.hpp:132</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_af59c6815a2c901d940701d570d0b40b8"><div class="ttname"><a href="#af59c6815a2c901d940701d570d0b40b8">point_cloud_fusion::DistributionFeatureCalibrator::mapping_announced_</a></div><div class="ttdeci">std::vector&lt; bool &gt; mapping_announced_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00137">feature_calibration.hpp:137</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a03bab69b115c7caea31fdcb399acaedb"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a03bab69b115c7caea31fdcb399acaedb">point_cloud_fusion::DistributionFeatureCalibrator::Config::followers</a></div><div class="ttdeci">std::vector&lt; std::size_t &gt; followers</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00060">feature_calibration.hpp:60</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_aa13034d734b820cd162f3a0057aee846"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#aa13034d734b820cd162f3a0057aee846">point_cloud_fusion::DistributionFeatureCalibrator::Config::input_count</a></div><div class="ttdeci">std::size_t input_count</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00061">feature_calibration.hpp:61</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_aec3b03add3a067f9d21a0092aed08559"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#aec3b03add3a067f9d21a0092aed08559">point_cloud_fusion::DistributionFeatureCalibrator::Config::leaders</a></div><div class="ttdeci">std::vector&lt; std::size_t &gt; leaders</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00059">feature_calibration.hpp:59</a></div></div>
@@ -327,9 +332,9 @@ Private Attributes</h2></td></tr>
 <div class="line"><span class="lineno">  170</span>  <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.notify_one();</div>
 <div class="line"><span class="lineno">  171</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac31283c044f75f045129848a2ce153f8">worker_</a>.joinable()) <a class="code hl_variable" href="#ac31283c044f75f045129848a2ce153f8">worker_</a>.join();</div>
 <div class="line"><span class="lineno">  172</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a0204a5793f4cf5e751a69330ff1d8956"><div class="ttname"><a href="#a0204a5793f4cf5e751a69330ff1d8956">point_cloud_fusion::DistributionFeatureCalibrator::queue_condition_</a></div><div class="ttdeci">std::condition_variable queue_condition_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00140">feature_calibration.hpp:140</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a4790143a3242b28b384e62431881056e"><div class="ttname"><a href="#a4790143a3242b28b384e62431881056e">point_cloud_fusion::DistributionFeatureCalibrator::queue_mutex_</a></div><div class="ttdeci">std::mutex queue_mutex_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00139">feature_calibration.hpp:139</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ae56f4087cf8e2634e77db6682478df99"><div class="ttname"><a href="#ae56f4087cf8e2634e77db6682478df99">point_cloud_fusion::DistributionFeatureCalibrator::stop_</a></div><div class="ttdeci">bool stop_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00142">feature_calibration.hpp:142</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a0204a5793f4cf5e751a69330ff1d8956"><div class="ttname"><a href="#a0204a5793f4cf5e751a69330ff1d8956">point_cloud_fusion::DistributionFeatureCalibrator::queue_condition_</a></div><div class="ttdeci">std::condition_variable queue_condition_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00143">feature_calibration.hpp:143</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a4790143a3242b28b384e62431881056e"><div class="ttname"><a href="#a4790143a3242b28b384e62431881056e">point_cloud_fusion::DistributionFeatureCalibrator::queue_mutex_</a></div><div class="ttdeci">std::mutex queue_mutex_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00142">feature_calibration.hpp:142</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_ae56f4087cf8e2634e77db6682478df99"><div class="ttname"><a href="#ae56f4087cf8e2634e77db6682478df99">point_cloud_fusion::DistributionFeatureCalibrator::stop_</a></div><div class="ttdeci">bool stop_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00146">feature_calibration.hpp:146</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -431,30 +436,30 @@ Private Attributes</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Immutable mapping, or null when either distribution is unusable. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00185">185</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  187</span>                                                                                                            {</div>
-<div class="line"><span class="lineno">  188</span>  <span class="keywordflow">if</span> (source.size() &lt; 2 || target.size() &lt; 2 || quantile_count &lt; 1) <span class="keywordflow">return</span> {};</div>
-<div class="line"><span class="lineno">  189</span>  std::sort(source.begin(), source.end());</div>
-<div class="line"><span class="lineno">  190</span>  std::sort(target.begin(), target.end());</div>
-<div class="line"><span class="lineno">  191</span>  <span class="keyword">auto</span> mapping = std::make_shared&lt;FeatureMapping&gt;();</div>
-<div class="line"><span class="lineno">  192</span>  mapping-&gt;source.reserve(quantile_count + 1);</div>
-<div class="line"><span class="lineno">  193</span>  mapping-&gt;target.reserve(quantile_count + 1);</div>
-<div class="line"><span class="lineno">  194</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt;= quantile_count; ++i) {</div>
-<div class="line"><span class="lineno">  195</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> position = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(i) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(quantile_count);</div>
-<div class="line"><span class="lineno">  196</span>    <span class="comment">// Concentrate knots near both tails so one extreme value cannot dominate</span></div>
-<div class="line"><span class="lineno">  197</span>    <span class="comment">// the entire final interval.</span></div>
-<div class="line"><span class="lineno">  198</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> fraction = 0.5 * (1.0 - std::cos(kPi * position));</div>
-<div class="line"><span class="lineno">  199</span>    <span class="keyword">const</span> <span class="keywordtype">float</span> source_value = percentile(source, fraction);</div>
-<div class="line"><span class="lineno">  200</span>    <span class="keyword">const</span> <span class="keywordtype">float</span> target_value = percentile(target, fraction);</div>
-<div class="line"><span class="lineno">  201</span>    <span class="keywordflow">if</span> (!mapping-&gt;source.empty() &amp;&amp; source_value &lt;= mapping-&gt;source.back()) {</div>
-<div class="line"><span class="lineno">  202</span>      mapping-&gt;target.back() = target_value;</div>
-<div class="line"><span class="lineno">  203</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  204</span>    }</div>
-<div class="line"><span class="lineno">  205</span>    mapping-&gt;source.push_back(source_value);</div>
-<div class="line"><span class="lineno">  206</span>    mapping-&gt;target.push_back(target_value);</div>
-<div class="line"><span class="lineno">  207</span>  }</div>
-<div class="line"><span class="lineno">  208</span>  <span class="keywordflow">return</span> mapping-&gt;source.size() &gt;= 2 ? mapping : std::shared_ptr&lt;const FeatureMapping&gt;{};</div>
-<div class="line"><span class="lineno">  209</span>}</div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00195">195</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  197</span>                                                                                                            {</div>
+<div class="line"><span class="lineno">  198</span>  <span class="keywordflow">if</span> (source.size() &lt; 2 || target.size() &lt; 2 || quantile_count &lt; 1) <span class="keywordflow">return</span> {};</div>
+<div class="line"><span class="lineno">  199</span>  std::sort(source.begin(), source.end());</div>
+<div class="line"><span class="lineno">  200</span>  std::sort(target.begin(), target.end());</div>
+<div class="line"><span class="lineno">  201</span>  <span class="keyword">auto</span> mapping = std::make_shared&lt;FeatureMapping&gt;();</div>
+<div class="line"><span class="lineno">  202</span>  mapping-&gt;source.reserve(quantile_count + 1);</div>
+<div class="line"><span class="lineno">  203</span>  mapping-&gt;target.reserve(quantile_count + 1);</div>
+<div class="line"><span class="lineno">  204</span>  <span class="keywordflow">for</span> (std::size_t i = 0; i &lt;= quantile_count; ++i) {</div>
+<div class="line"><span class="lineno">  205</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> position = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(i) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(quantile_count);</div>
+<div class="line"><span class="lineno">  206</span>    <span class="comment">// Concentrate knots near both tails so one extreme value cannot dominate</span></div>
+<div class="line"><span class="lineno">  207</span>    <span class="comment">// the entire final interval.</span></div>
+<div class="line"><span class="lineno">  208</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> fraction = 0.5 * (1.0 - std::cos(kPi * position));</div>
+<div class="line"><span class="lineno">  209</span>    <span class="keyword">const</span> <span class="keywordtype">float</span> source_value = percentile(source, fraction);</div>
+<div class="line"><span class="lineno">  210</span>    <span class="keyword">const</span> <span class="keywordtype">float</span> target_value = percentile(target, fraction);</div>
+<div class="line"><span class="lineno">  211</span>    <span class="keywordflow">if</span> (!mapping-&gt;source.empty() &amp;&amp; source_value &lt;= mapping-&gt;source.back()) {</div>
+<div class="line"><span class="lineno">  212</span>      mapping-&gt;target.back() = target_value;</div>
+<div class="line"><span class="lineno">  213</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  214</span>    }</div>
+<div class="line"><span class="lineno">  215</span>    mapping-&gt;source.push_back(source_value);</div>
+<div class="line"><span class="lineno">  216</span>    mapping-&gt;target.push_back(target_value);</div>
+<div class="line"><span class="lineno">  217</span>  }</div>
+<div class="line"><span class="lineno">  218</span>  <span class="keywordflow">return</span> mapping-&gt;source.size() &gt;= 2 ? mapping : std::shared_ptr&lt;const FeatureMapping&gt;{};</div>
+<div class="line"><span class="lineno">  219</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -481,13 +486,13 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00174">174</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  174</span>                                                                                                {</div>
-<div class="line"><span class="lineno">  175</span>  std::lock_guard&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>);</div>
-<div class="line"><span class="lineno">  176</span>  <a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a> = clouds;  <span class="comment">// One latest-only slot prevents calibration back-pressure.</span></div>
-<div class="line"><span class="lineno">  177</span>  <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.notify_one();</div>
-<div class="line"><span class="lineno">  178</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_adfc78489941fc91fb69f0fceb11b3c02"><div class="ttname"><a href="#adfc78489941fc91fb69f0fceb11b3c02">point_cloud_fusion::DistributionFeatureCalibrator::pending_</a></div><div class="ttdeci">std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; pending_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00141">feature_calibration.hpp:141</a></div></div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00184">184</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  184</span>                                                                                                {</div>
+<div class="line"><span class="lineno">  185</span>  std::lock_guard&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>);</div>
+<div class="line"><span class="lineno">  186</span>  <a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a> = clouds;  <span class="comment">// One latest-only slot prevents calibration back-pressure.</span></div>
+<div class="line"><span class="lineno">  187</span>  <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.notify_one();</div>
+<div class="line"><span class="lineno">  188</span>}</div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_adfc78489941fc91fb69f0fceb11b3c02"><div class="ttname"><a href="#adfc78489941fc91fb69f0fceb11b3c02">point_cloud_fusion::DistributionFeatureCalibrator::pending_</a></div><div class="ttdeci">std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; pending_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00144">feature_calibration.hpp:144</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -509,12 +514,12 @@ Private Attributes</h2></td></tr>
 <p>Get an immutable snapshot of the current per-input mappings. </p>
 <dl class="section return"><dt>Returns</dt><dd>Mapping for each input, with null entries for uncalibrated inputs. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00180">180</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  180</span>                                                                                             {</div>
-<div class="line"><span class="lineno">  181</span>  std::lock_guard&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">mapping_mutex_</a>);</div>
-<div class="line"><span class="lineno">  182</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a>;</div>
-<div class="line"><span class="lineno">  183</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a0b1a1b532edbf94f34f0d9d0d0bb2592"><div class="ttname"><a href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">point_cloud_fusion::DistributionFeatureCalibrator::mapping_mutex_</a></div><div class="ttdeci">std::mutex mapping_mutex_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00136">feature_calibration.hpp:136</a></div></div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00190">190</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  190</span>                                                                                             {</div>
+<div class="line"><span class="lineno">  191</span>  std::lock_guard&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">mapping_mutex_</a>);</div>
+<div class="line"><span class="lineno">  192</span>  <span class="keywordflow">return</span> <a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a>;</div>
+<div class="line"><span class="lineno">  193</span>}</div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a0b1a1b532edbf94f34f0d9d0d0bb2592"><div class="ttname"><a href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">point_cloud_fusion::DistributionFeatureCalibrator::mapping_mutex_</a></div><div class="ttdeci">std::mutex mapping_mutex_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00139">feature_calibration.hpp:139</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -603,49 +608,49 @@ Private Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00230">230</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  230</span>                                                                                                {</div>
-<div class="line"><span class="lineno">  231</span>  <span class="keywordflow">for</span> (std::size_t index = 0; index &lt; std::min(clouds.size(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size()); ++index) {</div>
-<div class="line"><span class="lineno">  232</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a5aaffba49f2b72f3375c5e2ab47eba7a">sampled_inputs_</a>[index]) <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  233</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; cloud = clouds[index];</div>
-<div class="line"><span class="lineno">  234</span>    <span class="keywordflow">if</span> (!cloud || cloud-&gt;point_step == 0) <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  235</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#ae4b39f2befe8aa08d69d4424df1143a6">field</a>);</div>
-<div class="line"><span class="lineno">  236</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* x_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;x&quot;</span>);</div>
-<div class="line"><span class="lineno">  237</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* y_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;y&quot;</span>);</div>
-<div class="line"><span class="lineno">  238</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* z_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;z&quot;</span>);</div>
-<div class="line"><span class="lineno">  239</span>    <span class="keywordflow">if</span> (field == <span class="keyword">nullptr</span> || field-&gt;count != 1 || !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#ad91b6394266bd49993e4abb785bfe289">detail::validField</a>(*field, cloud-&gt;point_step)) <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  240</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(x_field, cloud-&gt;point_step) || !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(y_field, cloud-&gt;point_step) ||</div>
-<div class="line"><span class="lineno">  241</span>        !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(z_field, cloud-&gt;point_step)) {</div>
-<div class="line"><span class="lineno">  242</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  243</span>    }</div>
-<div class="line"><span class="lineno">  244</span>    <span class="keyword">const</span> std::size_t points =</div>
-<div class="line"><span class="lineno">  245</span>        std::min(<span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(cloud-&gt;width) * cloud-&gt;height, cloud-&gt;data.size() / cloud-&gt;point_step);</div>
-<div class="line"><span class="lineno">  246</span>    <span class="keyword">const</span> std::size_t count = std::min(points, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a557586ccdd1f9605581c2a224537124f">samples_per_cloud</a>);</div>
-<div class="line"><span class="lineno">  247</span>    <span class="keywordflow">if</span> (count == 0) <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  248</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> stride = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(points) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(count);</div>
-<div class="line"><span class="lineno">  249</span>    <span class="comment">// Rotate the sample inside each stratum on every cloud. Fixed offsets can</span></div>
-<div class="line"><span class="lineno">  250</span>    <span class="comment">// alias an organized scan pattern and repeatedly sample the same beams.</span></div>
-<div class="line"><span class="lineno">  251</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> phase = std::fmod(<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a5b5375163f9757c932adc647bd098a5e">sample_sequences_</a>[index]++) * kGoldenRatioConjugate, 1.0);</div>
-<div class="line"><span class="lineno">  252</span>    <span class="keyword">auto</span>&amp; window = <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index];</div>
-<div class="line"><span class="lineno">  253</span>    <span class="keywordflow">for</span> (std::size_t sample = 0; sample &lt; count; ++sample) {</div>
-<div class="line"><span class="lineno">  254</span>      <span class="keyword">const</span> std::size_t point = std::min(<span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>((<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample) + phase) * stride), points - 1);</div>
-<div class="line"><span class="lineno">  255</span>      <span class="keyword">const</span> uint8_t* point_data = byteOffset(cloud-&gt;data.data(), point * cloud-&gt;point_step);</div>
-<div class="line"><span class="lineno">  256</span>      <span class="keywordtype">float</span> x = 0.0F;</div>
-<div class="line"><span class="lineno">  257</span>      <span class="keywordtype">float</span> y = 0.0F;</div>
-<div class="line"><span class="lineno">  258</span>      <span class="keywordtype">float</span> z = 0.0F;</div>
-<div class="line"><span class="lineno">  259</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, x_field-&gt;offset), x_field-&gt;datatype, cloud-&gt;is_bigendian, x) ||</div>
-<div class="line"><span class="lineno">  260</span>          !<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, y_field-&gt;offset), y_field-&gt;datatype, cloud-&gt;is_bigendian, y) ||</div>
-<div class="line"><span class="lineno">  261</span>          !<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, z_field-&gt;offset), z_field-&gt;datatype, cloud-&gt;is_bigendian, z)) {</div>
-<div class="line"><span class="lineno">  262</span>        <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  263</span>      }</div>
-<div class="line"><span class="lineno">  264</span>      <span class="keywordtype">float</span> value = 0.0F;</div>
-<div class="line"><span class="lineno">  265</span>      <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, field-&gt;offset), field-&gt;datatype, cloud-&gt;is_bigendian, value)) {</div>
-<div class="line"><span class="lineno">  266</span>        window.push_back(value);</div>
-<div class="line"><span class="lineno">  267</span>      }</div>
-<div class="line"><span class="lineno">  268</span>    }</div>
-<div class="line"><span class="lineno">  269</span>    <span class="keywordflow">while</span> (window.size() &gt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a5c9b26cab24fb82b2d94554af9b06fc3">window_samples</a>) window.pop_front();</div>
-<div class="line"><span class="lineno">  270</span>  }</div>
-<div class="line"><span class="lineno">  271</span>}</div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00248">248</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  248</span>                                                                                                {</div>
+<div class="line"><span class="lineno">  249</span>  <span class="keywordflow">for</span> (std::size_t index = 0; index &lt; std::min(clouds.size(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size()); ++index) {</div>
+<div class="line"><span class="lineno">  250</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a5aaffba49f2b72f3375c5e2ab47eba7a">sampled_inputs_</a>[index]) <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  251</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; cloud = clouds[index];</div>
+<div class="line"><span class="lineno">  252</span>    <span class="keywordflow">if</span> (!cloud || cloud-&gt;point_step == 0) <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  253</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#ae4b39f2befe8aa08d69d4424df1143a6">field</a>);</div>
+<div class="line"><span class="lineno">  254</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* x_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;x&quot;</span>);</div>
+<div class="line"><span class="lineno">  255</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* y_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;y&quot;</span>);</div>
+<div class="line"><span class="lineno">  256</span>    <span class="keyword">const</span> <span class="keyword">auto</span>* z_field = <a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">detail::findField</a>(*cloud, <span class="stringliteral">&quot;z&quot;</span>);</div>
+<div class="line"><span class="lineno">  257</span>    <span class="keywordflow">if</span> (field == <span class="keyword">nullptr</span> || field-&gt;count != 1 || !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#ad91b6394266bd49993e4abb785bfe289">detail::validField</a>(*field, cloud-&gt;point_step)) <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  258</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(x_field, cloud-&gt;point_step) || !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(y_field, cloud-&gt;point_step) ||</div>
+<div class="line"><span class="lineno">  259</span>        !<a class="code hl_function" href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">detail::validXyzField</a>(z_field, cloud-&gt;point_step)) {</div>
+<div class="line"><span class="lineno">  260</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  261</span>    }</div>
+<div class="line"><span class="lineno">  262</span>    <span class="keyword">const</span> std::size_t points =</div>
+<div class="line"><span class="lineno">  263</span>        std::min(<span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>(cloud-&gt;width) * cloud-&gt;height, cloud-&gt;data.size() / cloud-&gt;point_step);</div>
+<div class="line"><span class="lineno">  264</span>    <span class="keyword">const</span> std::size_t count = std::min(points, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a557586ccdd1f9605581c2a224537124f">samples_per_cloud</a>);</div>
+<div class="line"><span class="lineno">  265</span>    <span class="keywordflow">if</span> (count == 0) <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  266</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> stride = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(points) / <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(count);</div>
+<div class="line"><span class="lineno">  267</span>    <span class="comment">// Rotate the sample inside each stratum on every cloud. Fixed offsets can</span></div>
+<div class="line"><span class="lineno">  268</span>    <span class="comment">// alias an organized scan pattern and repeatedly sample the same beams.</span></div>
+<div class="line"><span class="lineno">  269</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> phase = std::fmod(<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a5b5375163f9757c932adc647bd098a5e">sample_sequences_</a>[index]++) * kGoldenRatioConjugate, 1.0);</div>
+<div class="line"><span class="lineno">  270</span>    <span class="keyword">auto</span>&amp; window = <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index];</div>
+<div class="line"><span class="lineno">  271</span>    <span class="keywordflow">for</span> (std::size_t sample = 0; sample &lt; count; ++sample) {</div>
+<div class="line"><span class="lineno">  272</span>      <span class="keyword">const</span> std::size_t point = std::min(<span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>((<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(sample) + phase) * stride), points - 1);</div>
+<div class="line"><span class="lineno">  273</span>      <span class="keyword">const</span> uint8_t* point_data = byteOffset(cloud-&gt;data.data(), point * cloud-&gt;point_step);</div>
+<div class="line"><span class="lineno">  274</span>      <span class="keywordtype">float</span> x = 0.0F;</div>
+<div class="line"><span class="lineno">  275</span>      <span class="keywordtype">float</span> y = 0.0F;</div>
+<div class="line"><span class="lineno">  276</span>      <span class="keywordtype">float</span> z = 0.0F;</div>
+<div class="line"><span class="lineno">  277</span>      <span class="keywordflow">if</span> (!<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, x_field-&gt;offset), x_field-&gt;datatype, cloud-&gt;is_bigendian, x) ||</div>
+<div class="line"><span class="lineno">  278</span>          !<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, y_field-&gt;offset), y_field-&gt;datatype, cloud-&gt;is_bigendian, y) ||</div>
+<div class="line"><span class="lineno">  279</span>          !<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, z_field-&gt;offset), z_field-&gt;datatype, cloud-&gt;is_bigendian, z)) {</div>
+<div class="line"><span class="lineno">  280</span>        <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  281</span>      }</div>
+<div class="line"><span class="lineno">  282</span>      <span class="keywordtype">float</span> value = 0.0F;</div>
+<div class="line"><span class="lineno">  283</span>      <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacepoint__cloud__fusion.html#abe84a02400731d4e50bb85d274e07f5b">readScalarField</a>(byteOffset(point_data, field-&gt;offset), field-&gt;datatype, cloud-&gt;is_bigendian, value)) {</div>
+<div class="line"><span class="lineno">  284</span>        window.push_back(value);</div>
+<div class="line"><span class="lineno">  285</span>      }</div>
+<div class="line"><span class="lineno">  286</span>    }</div>
+<div class="line"><span class="lineno">  287</span>    <span class="keywordflow">while</span> (window.size() &gt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a5c9b26cab24fb82b2d94554af9b06fc3">window_samples</a>) window.pop_front();</div>
+<div class="line"><span class="lineno">  288</span>  }</div>
+<div class="line"><span class="lineno">  289</span>}</div>
 <div class="ttc" id="anamespacepoint__cloud__fusion_1_1detail_html_a20de6fe06fa1eb5404675eb1b4452d15"><div class="ttname"><a href="namespacepoint__cloud__fusion_1_1detail.html#a20de6fe06fa1eb5404675eb1b4452d15">point_cloud_fusion::detail::validXyzField</a></div><div class="ttdeci">bool validXyzField(const sensor_msgs::msg::PointField *field, uint32_t point_step)</div><div class="ttdoc">Check whether a field is a valid scalar FLOAT32 XYZ component.</div><div class="ttdef"><b>Definition</b> <a href="point__cloud__layout_8hpp_source.html#l00272">point_cloud_layout.hpp:272</a></div></div>
 <div class="ttc" id="anamespacepoint__cloud__fusion_1_1detail_html_ad91b6394266bd49993e4abb785bfe289"><div class="ttname"><a href="namespacepoint__cloud__fusion_1_1detail.html#ad91b6394266bd49993e4abb785bfe289">point_cloud_fusion::detail::validField</a></div><div class="ttdeci">bool validField(const sensor_msgs::msg::PointField &amp;field, uint32_t point_step)</div><div class="ttdoc">Check whether a field descriptor fits within a point record.</div><div class="ttdef"><b>Definition</b> <a href="point__cloud__layout_8hpp_source.html#l00225">point_cloud_layout.hpp:225</a></div></div>
 <div class="ttc" id="anamespacepoint__cloud__fusion_1_1detail_html_aeeee656dcc5d4c9f372dbe09fbdd9edd"><div class="ttname"><a href="namespacepoint__cloud__fusion_1_1detail.html#aeeee656dcc5d4c9f372dbe09fbdd9edd">point_cloud_fusion::detail::findField</a></div><div class="ttdeci">const sensor_msgs::msg::PointField * findField(const sensor_msgs::msg::PointCloud2 &amp;cloud, const std::string &amp;name)</div><div class="ttdoc">Find a field descriptor by name in a point cloud.</div><div class="ttdef"><b>Definition</b> <a href="point__cloud__layout_8hpp_source.html#l00237">point_cloud_layout.hpp:237</a></div></div>
@@ -653,6 +658,37 @@ Private Attributes</h2></td></tr>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a557586ccdd1f9605581c2a224537124f"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a557586ccdd1f9605581c2a224537124f">point_cloud_fusion::DistributionFeatureCalibrator::Config::samples_per_cloud</a></div><div class="ttdeci">std::size_t samples_per_cloud</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00062">feature_calibration.hpp:62</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a5c9b26cab24fb82b2d94554af9b06fc3"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a5c9b26cab24fb82b2d94554af9b06fc3">point_cloud_fusion::DistributionFeatureCalibrator::Config::window_samples</a></div><div class="ttdeci">std::size_t window_samples</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00063">feature_calibration.hpp:63</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_ae4b39f2befe8aa08d69d4424df1143a6"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#ae4b39f2befe8aa08d69d4424df1143a6">point_cloud_fusion::DistributionFeatureCalibrator::Config::field</a></div><div class="ttdeci">std::string field</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00058">feature_calibration.hpp:58</a></div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="acf0a14d49e3dfe382baff476efcfdd0c" name="acf0a14d49e3dfe382baff476efcfdd0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf0a14d49e3dfe382baff476efcfdd0c">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void point_cloud_fusion::DistributionFeatureCalibrator::reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Clear queued samples and mappings; invalidate any in-flight update. </p>
+
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00174">174</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  174</span>                                          {</div>
+<div class="line"><span class="lineno">  175</span>  {</div>
+<div class="line"><span class="lineno">  176</span>    std::scoped_lock lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>, <a class="code hl_variable" href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">mapping_mutex_</a>);</div>
+<div class="line"><span class="lineno">  177</span>    ++<a class="code hl_variable" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a>;</div>
+<div class="line"><span class="lineno">  178</span>    <a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a>.clear();</div>
+<div class="line"><span class="lineno">  179</span>    std::fill(<a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a>.begin(), <a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a>.end(), <span class="keyword">nullptr</span>);</div>
+<div class="line"><span class="lineno">  180</span>  }</div>
+<div class="line"><span class="lineno">  181</span>  <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.notify_one();</div>
+<div class="line"><span class="lineno">  182</span>}</div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a6b21458cc89c085d3bebeb46e49b85e4"><div class="ttname"><a href="#a6b21458cc89c085d3bebeb46e49b85e4">point_cloud_fusion::DistributionFeatureCalibrator::generation_</a></div><div class="ttdeci">std::uint64_t generation_</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00145">feature_calibration.hpp:145</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -681,33 +717,41 @@ Private Attributes</h2></td></tr>
 
 <p>Consume queued batches until shutdown is requested. </p>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00211">211</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  211</span>                                        {</div>
-<div class="line"><span class="lineno">  212</span>  <span class="keyword">auto</span> last_update = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  213</span>  <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
-<div class="line"><span class="lineno">  214</span>    std::vector&lt;PointCloudMsg::ConstSharedPtr&gt; clouds;</div>
-<div class="line"><span class="lineno">  215</span>    {</div>
-<div class="line"><span class="lineno">  216</span>      std::unique_lock&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>);</div>
-<div class="line"><span class="lineno">  217</span>      <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.wait(lock, [<span class="keyword">this</span>] { <span class="keywordflow">return</span> <a class="code hl_variable" href="#ae56f4087cf8e2634e77db6682478df99">stop_</a> || !<a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a>.empty(); });</div>
-<div class="line"><span class="lineno">  218</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ae56f4087cf8e2634e77db6682478df99">stop_</a>) <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  219</span>      clouds.swap(<a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a>);</div>
-<div class="line"><span class="lineno">  220</span>    }</div>
-<div class="line"><span class="lineno">  221</span>    <a class="code hl_function" href="#a300280948a47f80291909825b9369ecb">process</a>(clouds);</div>
-<div class="line"><span class="lineno">  222</span>    <span class="keyword">const</span> <span class="keyword">auto</span> now = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  223</span>    <span class="keywordflow">if</span> (std::chrono::duration&lt;double&gt;(now - last_update).count() &gt;= <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a13b6e23371ce44c697b4bb4254d727fa">update_interval_sec</a>) {</div>
-<div class="line"><span class="lineno">  224</span>      <a class="code hl_function" href="#a59891ddd67ebdece9a16c7334a855f2b">updateMappings</a>();</div>
-<div class="line"><span class="lineno">  225</span>      last_update = now;</div>
-<div class="line"><span class="lineno">  226</span>    }</div>
-<div class="line"><span class="lineno">  227</span>  }</div>
-<div class="line"><span class="lineno">  228</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a300280948a47f80291909825b9369ecb"><div class="ttname"><a href="#a300280948a47f80291909825b9369ecb">point_cloud_fusion::DistributionFeatureCalibrator::process</a></div><div class="ttdeci">void process(const std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; &amp;clouds)</div><div class="ttdoc">Sample one synchronized batch into the rolling distributions.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00230">feature_calibration.cpp:230</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a59891ddd67ebdece9a16c7334a855f2b"><div class="ttname"><a href="#a59891ddd67ebdece9a16c7334a855f2b">point_cloud_fusion::DistributionFeatureCalibrator::updateMappings</a></div><div class="ttdeci">void updateMappings()</div><div class="ttdoc">Recompute follower mappings from the current sample windows.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00273">feature_calibration.cpp:273</a></div></div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00221">221</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  221</span>                                        {</div>
+<div class="line"><span class="lineno">  222</span>  <span class="keyword">auto</span> last_update = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  223</span>  std::uint64_t generation = 0;</div>
+<div class="line"><span class="lineno">  224</span>  <span class="keywordflow">while</span> (<span class="keyword">true</span>) {</div>
+<div class="line"><span class="lineno">  225</span>    std::vector&lt;PointCloudMsg::ConstSharedPtr&gt; clouds;</div>
+<div class="line"><span class="lineno">  226</span>    {</div>
+<div class="line"><span class="lineno">  227</span>      std::unique_lock&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>);</div>
+<div class="line"><span class="lineno">  228</span>      <a class="code hl_variable" href="#a0204a5793f4cf5e751a69330ff1d8956">queue_condition_</a>.wait(lock, [<span class="keyword">this</span>, generation] { <span class="keywordflow">return</span> <a class="code hl_variable" href="#ae56f4087cf8e2634e77db6682478df99">stop_</a> || !<a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a>.empty() || generation != <a class="code hl_variable" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a>; });</div>
+<div class="line"><span class="lineno">  229</span>      <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ae56f4087cf8e2634e77db6682478df99">stop_</a>) <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  230</span>      <span class="keywordflow">if</span> (generation != <a class="code hl_variable" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a>) {</div>
+<div class="line"><span class="lineno">  231</span>        generation = <a class="code hl_variable" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a>;</div>
+<div class="line"><span class="lineno">  232</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; window : <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>) window.clear();</div>
+<div class="line"><span class="lineno">  233</span>        std::fill(<a class="code hl_variable" href="#a5b5375163f9757c932adc647bd098a5e">sample_sequences_</a>.begin(), <a class="code hl_variable" href="#a5b5375163f9757c932adc647bd098a5e">sample_sequences_</a>.end(), 0);</div>
+<div class="line"><span class="lineno">  234</span>        std::fill(<a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>.begin(), <a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>.end(), <span class="keyword">false</span>);</div>
+<div class="line"><span class="lineno">  235</span>        last_update = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  236</span>      }</div>
+<div class="line"><span class="lineno">  237</span>      clouds.swap(<a class="code hl_variable" href="#adfc78489941fc91fb69f0fceb11b3c02">pending_</a>);</div>
+<div class="line"><span class="lineno">  238</span>    }</div>
+<div class="line"><span class="lineno">  239</span>    <a class="code hl_function" href="#a300280948a47f80291909825b9369ecb">process</a>(clouds);</div>
+<div class="line"><span class="lineno">  240</span>    <span class="keyword">const</span> <span class="keyword">auto</span> now = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  241</span>    <span class="keywordflow">if</span> (std::chrono::duration&lt;double&gt;(now - last_update).count() &gt;= <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a13b6e23371ce44c697b4bb4254d727fa">update_interval_sec</a>) {</div>
+<div class="line"><span class="lineno">  242</span>      <a class="code hl_function" href="#aa00cbd9dcfe6adebcce0a6d92b5b56db">updateMappings</a>(generation);</div>
+<div class="line"><span class="lineno">  243</span>      last_update = now;</div>
+<div class="line"><span class="lineno">  244</span>    }</div>
+<div class="line"><span class="lineno">  245</span>  }</div>
+<div class="line"><span class="lineno">  246</span>}</div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a300280948a47f80291909825b9369ecb"><div class="ttname"><a href="#a300280948a47f80291909825b9369ecb">point_cloud_fusion::DistributionFeatureCalibrator::process</a></div><div class="ttdeci">void process(const std::vector&lt; PointCloudMsg::ConstSharedPtr &gt; &amp;clouds)</div><div class="ttdoc">Sample one synchronized batch into the rolling distributions.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00248">feature_calibration.cpp:248</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_aa00cbd9dcfe6adebcce0a6d92b5b56db"><div class="ttname"><a href="#aa00cbd9dcfe6adebcce0a6d92b5b56db">point_cloud_fusion::DistributionFeatureCalibrator::updateMappings</a></div><div class="ttdeci">void updateMappings(std::uint64_t generation)</div><div class="ttdoc">Recompute follower mappings from the current sample windows.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00291">feature_calibration.cpp:291</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a13b6e23371ce44c697b4bb4254d727fa"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a13b6e23371ce44c697b4bb4254d727fa">point_cloud_fusion::DistributionFeatureCalibrator::Config::update_interval_sec</a></div><div class="ttdeci">double update_interval_sec</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00066">feature_calibration.hpp:66</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
-<a id="a59891ddd67ebdece9a16c7334a855f2b" name="a59891ddd67ebdece9a16c7334a855f2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a59891ddd67ebdece9a16c7334a855f2b">&#9670;&#160;</a></span>updateMappings()</h2>
+<a id="aa00cbd9dcfe6adebcce0a6d92b5b56db" name="aa00cbd9dcfe6adebcce0a6d92b5b56db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa00cbd9dcfe6adebcce0a6d92b5b56db">&#9670;&#160;</a></span>updateMappings()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -718,7 +762,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void point_cloud_fusion::DistributionFeatureCalibrator::updateMappings </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>generation</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -731,50 +775,51 @@ Private Attributes</h2></td></tr>
 
 <p>Recompute follower mappings from the current sample windows. </p>
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00273">273</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  273</span>                                                   {</div>
-<div class="line"><span class="lineno">  274</span>  std::vector&lt;float&gt; leaders;</div>
-<div class="line"><span class="lineno">  275</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> std::size_t index : <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#aec3b03add3a067f9d21a0092aed08559">leaders</a>) {</div>
-<div class="line"><span class="lineno">  276</span>    <span class="keywordflow">if</span> (index &lt; <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size()) leaders.insert(leaders.end(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].begin(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].end());</div>
-<div class="line"><span class="lineno">  277</span>  }</div>
-<div class="line"><span class="lineno">  278</span>  <span class="keywordflow">if</span> (leaders.size() &lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a348a4f0218dc3660dcd1ecaf34716fa5">minimum_samples</a>) <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  279</span> </div>
-<div class="line"><span class="lineno">  280</span>  <span class="keyword">auto</span> updated = <a class="code hl_function" href="#a8269fb09e189ad342ffe7868f03da03c">mappings</a>();</div>
-<div class="line"><span class="lineno">  281</span>  <span class="keywordtype">bool</span> changed = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  282</span>  std::vector&lt;std::string&gt; activations;</div>
-<div class="line"><span class="lineno">  283</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> std::size_t index : <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a03bab69b115c7caea31fdcb399acaedb">followers</a>) {</div>
-<div class="line"><span class="lineno">  284</span>    <span class="keywordflow">if</span> (index &gt;= <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size() || <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].size() &lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a348a4f0218dc3660dcd1ecaf34716fa5">minimum_samples</a>) <span class="keywordflow">continue</span>;</div>
-<div class="line"><span class="lineno">  285</span>    std::vector&lt;float&gt; follower(<a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].begin(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].end());</div>
-<div class="line"><span class="lineno">  286</span>    <span class="keyword">auto</span> mapping = <a class="code hl_function" href="#a3d985f28d894643342a3d7309100357f">buildMapping</a>(std::move(follower), leaders, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a84e1cce90e63fc6896ffdb014bab13c7">quantile_count</a>);</div>
-<div class="line"><span class="lineno">  287</span>    <span class="keywordflow">if</span> (mapping) {</div>
-<div class="line"><span class="lineno">  288</span>      <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>[index]) {</div>
-<div class="line"><span class="lineno">  289</span>        std::ostringstream activation;</div>
-<div class="line"><span class="lineno">  290</span>        activation &lt;&lt; <span class="stringliteral">&quot;input &quot;</span> &lt;&lt; index &lt;&lt; <span class="stringliteral">&quot; [&quot;</span> &lt;&lt; mapping-&gt;source.front() &lt;&lt; <span class="stringliteral">&quot;, &quot;</span> &lt;&lt; mapping-&gt;source.back() &lt;&lt; <span class="stringliteral">&quot;] -&gt; [&quot;</span></div>
-<div class="line"><span class="lineno">  291</span>                   &lt;&lt; mapping-&gt;target.front() &lt;&lt; <span class="stringliteral">&quot;, &quot;</span> &lt;&lt; mapping-&gt;target.back() &lt;&lt; <span class="stringliteral">&quot;]&quot;</span>;</div>
-<div class="line"><span class="lineno">  292</span>        activations.push_back(activation.str());</div>
-<div class="line"><span class="lineno">  293</span>        <a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>[index] = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  294</span>      }</div>
-<div class="line"><span class="lineno">  295</span>      updated[index] = std::move(mapping);</div>
-<div class="line"><span class="lineno">  296</span>      changed = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  297</span>    }</div>
-<div class="line"><span class="lineno">  298</span>  }</div>
-<div class="line"><span class="lineno">  299</span>  <span class="keywordflow">if</span> (!changed) <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  300</span>  {</div>
-<div class="line"><span class="lineno">  301</span>    std::lock_guard&lt;std::mutex&gt; lock(<a class="code hl_variable" href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">mapping_mutex_</a>);</div>
-<div class="line"><span class="lineno">  302</span>    <a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a> = std::move(updated);</div>
-<div class="line"><span class="lineno">  303</span>  }</div>
-<div class="line"><span class="lineno">  304</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a5e80fa70160907425826bfd38052edb3">log_callback_</a> &amp;&amp; !activations.empty()) {</div>
-<div class="line"><span class="lineno">  305</span>    std::ostringstream message;</div>
-<div class="line"><span class="lineno">  306</span>    message &lt;&lt; <span class="stringliteral">&quot;Activated distribution calibration for field &#39;&quot;</span> &lt;&lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#ae4b39f2befe8aa08d69d4424df1143a6">field</a> &lt;&lt; <span class="stringliteral">&quot;&#39;: &quot;</span>;</div>
-<div class="line"><span class="lineno">  307</span>    <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; activations.size(); ++i) {</div>
-<div class="line"><span class="lineno">  308</span>      <span class="keywordflow">if</span> (i != 0) message &lt;&lt; <span class="stringliteral">&quot;; &quot;</span>;</div>
-<div class="line"><span class="lineno">  309</span>      message &lt;&lt; activations[i];</div>
-<div class="line"><span class="lineno">  310</span>    }</div>
-<div class="line"><span class="lineno">  311</span>    <a class="code hl_variable" href="#a5e80fa70160907425826bfd38052edb3">log_callback_</a>(message.str());</div>
-<div class="line"><span class="lineno">  312</span>  }</div>
-<div class="line"><span class="lineno">  313</span>}</div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a3d985f28d894643342a3d7309100357f"><div class="ttname"><a href="#a3d985f28d894643342a3d7309100357f">point_cloud_fusion::DistributionFeatureCalibrator::buildMapping</a></div><div class="ttdeci">static std::shared_ptr&lt; const FeatureMapping &gt; buildMapping(std::vector&lt; float &gt; source, std::vector&lt; float &gt; target, std::size_t quantile_count)</div><div class="ttdoc">Build a quantile mapping between sampled distributions.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00185">feature_calibration.cpp:185</a></div></div>
-<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a8269fb09e189ad342ffe7868f03da03c"><div class="ttname"><a href="#a8269fb09e189ad342ffe7868f03da03c">point_cloud_fusion::DistributionFeatureCalibrator::mappings</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; const FeatureMapping &gt; &gt; mappings() const</div><div class="ttdoc">Get an immutable snapshot of the current per-input mappings.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00180">feature_calibration.cpp:180</a></div></div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8cpp_source.html#l00291">291</a> of file <a class="el" href="feature__calibration_8cpp_source.html">feature_calibration.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  291</span>                                                                         {</div>
+<div class="line"><span class="lineno">  292</span>  std::vector&lt;float&gt; leaders;</div>
+<div class="line"><span class="lineno">  293</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> std::size_t index : <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#aec3b03add3a067f9d21a0092aed08559">leaders</a>) {</div>
+<div class="line"><span class="lineno">  294</span>    <span class="keywordflow">if</span> (index &lt; <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size()) leaders.insert(leaders.end(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].begin(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].end());</div>
+<div class="line"><span class="lineno">  295</span>  }</div>
+<div class="line"><span class="lineno">  296</span>  <span class="keywordflow">if</span> (leaders.size() &lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a348a4f0218dc3660dcd1ecaf34716fa5">minimum_samples</a>) <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  297</span> </div>
+<div class="line"><span class="lineno">  298</span>  <span class="keyword">auto</span> updated = <a class="code hl_function" href="#a8269fb09e189ad342ffe7868f03da03c">mappings</a>();</div>
+<div class="line"><span class="lineno">  299</span>  <span class="keywordtype">bool</span> changed = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  300</span>  std::vector&lt;std::string&gt; activations;</div>
+<div class="line"><span class="lineno">  301</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> std::size_t index : <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a03bab69b115c7caea31fdcb399acaedb">followers</a>) {</div>
+<div class="line"><span class="lineno">  302</span>    <span class="keywordflow">if</span> (index &gt;= <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>.size() || <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].size() &lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a348a4f0218dc3660dcd1ecaf34716fa5">minimum_samples</a>) <span class="keywordflow">continue</span>;</div>
+<div class="line"><span class="lineno">  303</span>    std::vector&lt;float&gt; follower(<a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].begin(), <a class="code hl_variable" href="#a733e69b0061bf0f0a9f803a0bb67da99">samples_</a>[index].end());</div>
+<div class="line"><span class="lineno">  304</span>    <span class="keyword">auto</span> mapping = <a class="code hl_function" href="#a3d985f28d894643342a3d7309100357f">buildMapping</a>(std::move(follower), leaders, <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a84e1cce90e63fc6896ffdb014bab13c7">quantile_count</a>);</div>
+<div class="line"><span class="lineno">  305</span>    <span class="keywordflow">if</span> (mapping) {</div>
+<div class="line"><span class="lineno">  306</span>      <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>[index]) {</div>
+<div class="line"><span class="lineno">  307</span>        std::ostringstream activation;</div>
+<div class="line"><span class="lineno">  308</span>        activation &lt;&lt; <span class="stringliteral">&quot;input &quot;</span> &lt;&lt; index &lt;&lt; <span class="stringliteral">&quot; [&quot;</span> &lt;&lt; mapping-&gt;source.front() &lt;&lt; <span class="stringliteral">&quot;, &quot;</span> &lt;&lt; mapping-&gt;source.back() &lt;&lt; <span class="stringliteral">&quot;] -&gt; [&quot;</span></div>
+<div class="line"><span class="lineno">  309</span>                   &lt;&lt; mapping-&gt;target.front() &lt;&lt; <span class="stringliteral">&quot;, &quot;</span> &lt;&lt; mapping-&gt;target.back() &lt;&lt; <span class="stringliteral">&quot;]&quot;</span>;</div>
+<div class="line"><span class="lineno">  310</span>        activations.push_back(activation.str());</div>
+<div class="line"><span class="lineno">  311</span>        <a class="code hl_variable" href="#af59c6815a2c901d940701d570d0b40b8">mapping_announced_</a>[index] = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  312</span>      }</div>
+<div class="line"><span class="lineno">  313</span>      updated[index] = std::move(mapping);</div>
+<div class="line"><span class="lineno">  314</span>      changed = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  315</span>    }</div>
+<div class="line"><span class="lineno">  316</span>  }</div>
+<div class="line"><span class="lineno">  317</span>  <span class="keywordflow">if</span> (!changed) <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  318</span>  {</div>
+<div class="line"><span class="lineno">  319</span>    std::scoped_lock lock(<a class="code hl_variable" href="#a4790143a3242b28b384e62431881056e">queue_mutex_</a>, <a class="code hl_variable" href="#a0b1a1b532edbf94f34f0d9d0d0bb2592">mapping_mutex_</a>);</div>
+<div class="line"><span class="lineno">  320</span>    <span class="keywordflow">if</span> (generation != <a class="code hl_variable" href="#a6b21458cc89c085d3bebeb46e49b85e4">generation_</a>) <span class="keywordflow">return</span>;  <span class="comment">// A reset invalidated this computation.</span></div>
+<div class="line"><span class="lineno">  321</span>    <a class="code hl_variable" href="#a33a8e5144e2a4392403cee643851e9da">mappings_</a> = std::move(updated);</div>
+<div class="line"><span class="lineno">  322</span>  }</div>
+<div class="line"><span class="lineno">  323</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a5e80fa70160907425826bfd38052edb3">log_callback_</a> &amp;&amp; !activations.empty()) {</div>
+<div class="line"><span class="lineno">  324</span>    std::ostringstream message;</div>
+<div class="line"><span class="lineno">  325</span>    message &lt;&lt; <span class="stringliteral">&quot;Activated distribution calibration for field &#39;&quot;</span> &lt;&lt; <a class="code hl_variable" href="#ad1d09c0ef75ce754eb901df859764d7b">config_</a>.<a class="code hl_variable" href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#ae4b39f2befe8aa08d69d4424df1143a6">field</a> &lt;&lt; <span class="stringliteral">&quot;&#39;: &quot;</span>;</div>
+<div class="line"><span class="lineno">  326</span>    <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; activations.size(); ++i) {</div>
+<div class="line"><span class="lineno">  327</span>      <span class="keywordflow">if</span> (i != 0) message &lt;&lt; <span class="stringliteral">&quot;; &quot;</span>;</div>
+<div class="line"><span class="lineno">  328</span>      message &lt;&lt; activations[i];</div>
+<div class="line"><span class="lineno">  329</span>    }</div>
+<div class="line"><span class="lineno">  330</span>    <a class="code hl_variable" href="#a5e80fa70160907425826bfd38052edb3">log_callback_</a>(message.str());</div>
+<div class="line"><span class="lineno">  331</span>  }</div>
+<div class="line"><span class="lineno">  332</span>}</div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a3d985f28d894643342a3d7309100357f"><div class="ttname"><a href="#a3d985f28d894643342a3d7309100357f">point_cloud_fusion::DistributionFeatureCalibrator::buildMapping</a></div><div class="ttdeci">static std::shared_ptr&lt; const FeatureMapping &gt; buildMapping(std::vector&lt; float &gt; source, std::vector&lt; float &gt; target, std::size_t quantile_count)</div><div class="ttdoc">Build a quantile mapping between sampled distributions.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00195">feature_calibration.cpp:195</a></div></div>
+<div class="ttc" id="aclasspoint__cloud__fusion_1_1DistributionFeatureCalibrator_html_a8269fb09e189ad342ffe7868f03da03c"><div class="ttname"><a href="#a8269fb09e189ad342ffe7868f03da03c">point_cloud_fusion::DistributionFeatureCalibrator::mappings</a></div><div class="ttdeci">std::vector&lt; std::shared_ptr&lt; const FeatureMapping &gt; &gt; mappings() const</div><div class="ttdoc">Get an immutable snapshot of the current per-input mappings.</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8cpp_source.html#l00190">feature_calibration.cpp:190</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a348a4f0218dc3660dcd1ecaf34716fa5"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a348a4f0218dc3660dcd1ecaf34716fa5">point_cloud_fusion::DistributionFeatureCalibrator::Config::minimum_samples</a></div><div class="ttdeci">std::size_t minimum_samples</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00064">feature_calibration.hpp:64</a></div></div>
 <div class="ttc" id="astructpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config_html_a84e1cce90e63fc6896ffdb014bab13c7"><div class="ttname"><a href="structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a84e1cce90e63fc6896ffdb014bab13c7">point_cloud_fusion::DistributionFeatureCalibrator::Config::quantile_count</a></div><div class="ttdeci">std::size_t quantile_count</div><div class="ttdef"><b>Definition</b> <a href="feature__calibration_8hpp_source.html#l00065">feature_calibration.hpp:65</a></div></div>
 </div><!-- fragment -->
@@ -801,8 +846,33 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00129">129</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00132">132</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
+</div>
+</div>
+<a id="a6b21458cc89c085d3bebeb46e49b85e4" name="a6b21458cc89c085d3bebeb46e49b85e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b21458cc89c085d3bebeb46e49b85e4">&#9670;&#160;</a></span>generation_</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::uint64_t point_cloud_fusion::DistributionFeatureCalibrator::generation_ {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00145">145</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  145</span>{0};  <span class="comment">// Protected by queue_mutex_.</span></div>
+</div><!-- fragment -->
 </div>
 </div>
 <a id="a5e80fa70160907425826bfd38052edb3" name="a5e80fa70160907425826bfd38052edb3"></a>
@@ -825,7 +895,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00130">130</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00133">133</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -849,7 +919,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00134">134</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00137">137</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -873,7 +943,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00136">136</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00139">139</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -897,7 +967,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00137">137</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00140">140</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -921,7 +991,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00141">141</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00144">144</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -945,7 +1015,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00140">140</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00143">143</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -969,7 +1039,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00139">139</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00142">142</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -993,7 +1063,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00132">132</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00135">135</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -1017,7 +1087,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00131">131</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00134">134</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -1041,7 +1111,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00133">133</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00136">136</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>
@@ -1065,8 +1135,8 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00142">142</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  142</span>{<span class="keyword">false</span>};</div>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00146">146</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  146</span>{<span class="keyword">false</span>};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1090,7 +1160,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00143">143</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="feature__calibration_8hpp_source.html#l00147">147</a> of file <a class="el" href="feature__calibration_8hpp_source.html">feature_calibration.hpp</a>.</p>
 
 </div>
 </div>

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['whole_5fpoint_5fcopy_0',['whole_point_copy',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#aab2a3500aa39d8ed1be22235c8ac48dd',1,'point_cloud_fusion::detail::InputLayout']]],
-  ['window_5fsamples_1',['window_samples',['../structpoint__cloud__fusion_1_1DistributionFeatureCalibrator_1_1Config.html#a5c9b26cab24fb82b2d94554af9b06fc3',1,'point_cloud_fusion::DistributionFeatureCalibrator::Config']]],
-  ['worker_5f_2',['worker_',['../classpoint__cloud__fusion_1_1DistributionFeatureCalibrator.html#ac31283c044f75f045129848a2ce153f8',1,'point_cloud_fusion::DistributionFeatureCalibrator']]]
+  ['valid_0',['valid',['../structpoint__cloud__fusion_1_1detail_1_1InputLayout.html#abd0969525612c240137d5868b9283b90',1,'point_cloud_fusion::detail::InputLayout']]],
+  ['velocity_5fdatatype_1',['velocity_datatype',['../structpoint__cloud__fusion_1_1ObjectMotion.html#a07b333f1fe871c20889e93a381632a06',1,'point_cloud_fusion::ObjectMotion']]],
+  ['velocity_5foffset_2',['velocity_offset',['../structpoint__cloud__fusion_1_1ObjectMotion.html#aae0ffdbbc20e9ecc6be38fb3d7c486a5',1,'point_cloud_fusion::ObjectMotion']]]
 ];
