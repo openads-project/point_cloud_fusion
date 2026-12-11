@@ -66,7 +66,7 @@ services:
 
   point-cloud-fusion:
     <<: *ros_host
-    image: ghcr.io/openads-project/point_cloud_fusion:latest-slim_feature-refresh-demo-and-optimize-cuda-fusion_ci # TODO: Switch to the next released main version once available.
+    image: ghcr.io/openads-project/point_cloud_fusion:v1.6.2-slim
     pull_policy: always
     deploy:
       <<: *gpu_reservation
