@@ -97,11 +97,12 @@ add_library(${TARGET_NAME} SHARED ${SOURCES})
 if(ENABLE_CUDA)
   set_target_properties(${TARGET_NAME} PROPERTIES
     CUDA_SEPARABLE_COMPILATION ON
-    # Native code for common architectures + PTX for forward compatibility
-    # 70 = Volta (V100), 75 = Turing (RTX 20xx), 86 = Ampere (RTX 30xx, A series)
-    # 89 = Ada Lovelace (RTX 40xx), 90 = Hopper (H100)
-    # The "-virtual" suffix generates PTX code for JIT compilation on future GPUs
-    CUDA_ARCHITECTURES "70;75;86;89;90;90-virtual"
+    # CUDA 12.8 targets: Volta (70, 72), Turing (75), Ampere (80, 86, 87),
+    # Ada (89), Hopper (90), Blackwell (100, 101, 120).
+    # Each entry generates native code and PTX for forward compatibility.
+    # TODO: Revisit when the container moves to CUDA 13+: remove 70, 72, 75
+    # (no longer supported), rename Thor's 101 to 110, and check for new targets.
+    CUDA_ARCHITECTURES "70;72;75;80;86;87;89;90;100;101;120"
   )
 endif()
 
