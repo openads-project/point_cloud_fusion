@@ -30,8 +30,7 @@ The package supports CPU processing and optional CUDA accelerated fusion.
 
 ## 🚀 Quick Start
 
-  <video src="https://github.com/user-attachments/assets/daf07a07-49e4-43dc-865d-07045a581769" width="720" style="max-width: 100%;">
-  </video>
+![Point cloud fusion demo](assets/point-cloud-fusion-demo.gif)
 
 1. Launch the [`demo/docker-compose.yml`](demo/docker-compose.yml) setup. This
    starts point cloud playback, point cloud fusion, RViz, and the runtime parameter GUI:
@@ -42,9 +41,9 @@ The package supports CPU processing and optional CUDA accelerated fusion.
     docker compose up
     ```
 
-3. The `ros-parameter-gui` service starts `rqt` with the `rqt_reconfigure` plugin. You may use it to inspect and adjust the parameters of the `point_cloud_fusion` node while the demo is active.
+2. The `ros-parameter-gui` service starts `rqt` with the `rqt_reconfigure` plugin. You may use it to inspect and adjust the parameters of the `point_cloud_fusion` node while the demo is active.
 
-4. Stop the demo with `Ctrl+C`, remove its containers, and revoke GUI access:
+3. Stop the demo with `Ctrl+C`, remove its containers, and revoke GUI access:
 
     ```bash
     docker compose down

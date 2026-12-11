@@ -171,6 +171,16 @@ DistributionFeatureCalibrator::~DistributionFeatureCalibrator() {
   if (worker_.joinable()) worker_.join();
 }
 
+void DistributionFeatureCalibrator::reset() {
+  {
+    std::scoped_lock lock(queue_mutex_, mapping_mutex_);
+    ++generation_;
+    pending_.clear();
+    std::fill(mappings_.begin(), mappings_.end(), nullptr);
+  }
+  queue_condition_.notify_one();
+}
+
 void DistributionFeatureCalibrator::enqueue(const std::vector<PointCloudMsg::ConstSharedPtr>& clouds) {
   std::lock_guard<std::mutex> lock(queue_mutex_);
   pending_ = clouds;  // One latest-only slot prevents calibration back-pressure.
@@ -210,18 +220,26 @@ std::shared_ptr<const FeatureMapping> DistributionFeatureCalibrator::buildMappin
 
 void DistributionFeatureCalibrator::run() {
   auto last_update = std::chrono::steady_clock::now();
+  std::uint64_t generation = 0;
   while (true) {
     std::vector<PointCloudMsg::ConstSharedPtr> clouds;
     {
       std::unique_lock<std::mutex> lock(queue_mutex_);
-      queue_condition_.wait(lock, [this] { return stop_ || !pending_.empty(); });
+      queue_condition_.wait(lock, [this, generation] { return stop_ || !pending_.empty() || generation != generation_; });
       if (stop_) return;
+      if (generation != generation_) {
+        generation = generation_;
+        for (auto& window : samples_) window.clear();
+        std::fill(sample_sequences_.begin(), sample_sequences_.end(), 0);
+        std::fill(mapping_announced_.begin(), mapping_announced_.end(), false);
+        last_update = std::chrono::steady_clock::now();
+      }
       clouds.swap(pending_);
     }
     process(clouds);
     const auto now = std::chrono::steady_clock::now();
     if (std::chrono::duration<double>(now - last_update).count() >= config_.update_interval_sec) {
-      updateMappings();
+      updateMappings(generation);
       last_update = now;
     }
   }
@@ -270,7 +288,7 @@ void DistributionFeatureCalibrator::process(const std::vector<PointCloudMsg::Con
   }
 }
 
-void DistributionFeatureCalibrator::updateMappings() {
+void DistributionFeatureCalibrator::updateMappings(std::uint64_t generation) {
   std::vector<float> leaders;
   for (const std::size_t index : config_.leaders) {
     if (index < samples_.size()) leaders.insert(leaders.end(), samples_[index].begin(), samples_[index].end());
@@ -298,7 +316,8 @@ void DistributionFeatureCalibrator::updateMappings() {
   }
   if (!changed) return;
   {
-    std::lock_guard<std::mutex> lock(mapping_mutex_);
+    std::scoped_lock lock(queue_mutex_, mapping_mutex_);
+    if (generation != generation_) return;  // A reset invalidated this computation.
     mappings_ = std::move(updated);
   }
   if (log_callback_ && !activations.empty()) {

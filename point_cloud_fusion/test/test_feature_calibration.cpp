@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstring>
+#include <future>
 #include <iterator>
 #include <limits>
 #include <thread>
@@ -133,6 +135,58 @@ TEST(FeatureCalibration, WorkerPublishesFollowerMappingAsynchronously) {
   EXPECT_FLOAT_EQ(mapping->apply(30.0F), 160.0F);
   EXPECT_EQ(calibrator.mappings()[0], nullptr);
   EXPECT_EQ(calibrator.mappings()[2], nullptr);
+}
+
+TEST(FeatureCalibration, ResetClearsQueuedWorkAndSamplesWhileWorkerIsActive) {
+  DistributionFeatureCalibrator::Config config;
+  config.field = "reflectivity";
+  config.leaders = {0};
+  config.followers = {1};
+  config.input_count = 2;
+  config.samples_per_cloud = 4;
+  config.window_samples = 32;
+  config.minimum_samples = 4;
+  config.quantile_count = 4;
+  config.update_interval_sec = 0.0;
+  std::promise<void> activated;
+  auto activation = activated.get_future();
+  std::promise<void> resume;
+  auto resumed = resume.get_future().share();
+  std::atomic<int> announcements{0};
+  DistributionFeatureCalibrator calibrator(config, [&](const std::string&) {
+    if (announcements.fetch_add(1) == 0) {
+      activated.set_value();
+      resumed.wait_for(std::chrono::seconds(2));
+    }
+  });
+  const std::vector<sensor_msgs::msg::PointCloud2::ConstSharedPtr> old_clouds{makeFloatCloud({100.0F, 120.0F, 140.0F, 160.0F}),
+                                                                              makeFloatCloud({0.0F, 10.0F, 20.0F, 30.0F})};
+  calibrator.enqueue(old_clouds);
+  ASSERT_EQ(activation.wait_for(std::chrono::seconds(2)), std::future_status::ready);
+  ASSERT_TRUE(calibrator.mappings()[1]);
+  calibrator.enqueue(old_clouds);  // This pending batch must be discarded too.
+  calibrator.reset();
+  EXPECT_EQ(calibrator.mappings()[1], nullptr);
+  resume.set_value();
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  EXPECT_EQ(calibrator.mappings()[1], nullptr);
+  const std::vector<sensor_msgs::msg::PointCloud2::ConstSharedPtr> new_clouds{makeFloatCloud({1000.0F, 1200.0F}),
+                                                                              makeFloatCloud({0.0F, 10.0F})};
+  calibrator.enqueue(new_clouds);  // Two samples are insufficient after clearing the windows.
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  EXPECT_EQ(calibrator.mappings()[1], nullptr);
+  for (int attempt = 0; attempt < 100 && !calibrator.mappings()[1]; ++attempt) {
+    calibrator.enqueue(new_clouds);
+    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+  }
+  const auto mapping = calibrator.mappings()[1];
+  ASSERT_TRUE(mapping);
+  EXPECT_FLOAT_EQ(mapping->target.front(), 1000.0F);
+  EXPECT_FLOAT_EQ(mapping->target.back(), 1200.0F);
+  for (int attempt = 0; attempt < 100 && announcements.load() < 2; ++attempt) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(2));
+  }
+  EXPECT_EQ(announcements.load(), 2);
 }
 
 TEST(FeatureCalibration, WorkerExcludesPointsWithInvalidCoordinates) {

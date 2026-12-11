@@ -90,6 +90,9 @@ class DistributionFeatureCalibrator {
   /** @brief Distribution calibrators cannot be move-assigned. */
   DistributionFeatureCalibrator& operator=(DistributionFeatureCalibrator&&) = delete;
 
+  /** @brief Clear queued samples and mappings; invalidate any in-flight update. */
+  void reset();
+
   /**
    * @brief Queue the newest synchronized cloud batch for background sampling.
    * @param clouds Input clouds in configured input-topic order.
@@ -124,7 +127,7 @@ class DistributionFeatureCalibrator {
   void process(const std::vector<PointCloudMsg::ConstSharedPtr>& clouds);
 
   /** @brief Recompute follower mappings from the current sample windows. */
-  void updateMappings();
+  void updateMappings(std::uint64_t generation);
 
   Config config_;
   LogCallback log_callback_;
@@ -139,6 +142,7 @@ class DistributionFeatureCalibrator {
   std::mutex queue_mutex_;
   std::condition_variable queue_condition_;
   std::vector<PointCloudMsg::ConstSharedPtr> pending_;
+  std::uint64_t generation_{0};  // Protected by queue_mutex_.
   bool stop_{false};
   std::thread worker_;
 };

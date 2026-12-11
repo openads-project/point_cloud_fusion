@@ -288,6 +288,70 @@ class HeterogeneousFusion : public testing::TestWithParam<Configuration> {
     checkObjectPoint(21, 10.0F);
   }
 
+  void checkCalibrationTimeJump(bool preserve) {
+    std::vector<rclcpp::Parameter> params{
+        rclcpp::Parameter("feature_calibration.enable", true),
+        rclcpp::Parameter("feature_calibration.field", "intensity"),
+        rclcpp::Parameter("feature_calibration.leading_inputs", std::vector<std::string>{namespace_ + "/ouster"}),
+        rclcpp::Parameter("feature_calibration.follower_inputs", std::vector<std::string>{namespace_ + "/aeva"}),
+        rclcpp::Parameter("feature_calibration.minimum_samples", 100),
+        rclcpp::Parameter("feature_calibration.update_interval_sec", 0.1)};
+    if (preserve) params.emplace_back("feature_calibration.reset_on_time_jump", false);
+    start(params);
+    if (IsSkipped() || HasFatalFailure()) return;
+    EXPECT_EQ(fusion_->get_parameter("feature_calibration.reset_on_time_jump").as_bool(), !preserve);
+    const auto set_time = [this](int64_t time) {
+      std::lock_guard<std::mutex> lock(fusion_->get_clock()->get_clock_mutex());
+      EXPECT_EQ(rcl_set_ros_time_override(fusion_->get_clock()->get_clock_handle(), time), RCL_RET_OK);
+    };
+    {
+      std::lock_guard<std::mutex> lock(fusion_->get_clock()->get_clock_mutex());
+      ASSERT_EQ(rcl_enable_ros_time_override(fusion_->get_clock()->get_clock_handle()), RCL_RET_OK);
+    }
+    set_time(100'000'000'000LL);
+    const auto follower_value = [this]() {
+      const auto* x = point_cloud_fusion::detail::findField(*output_, "x");
+      const auto* intensity = point_cloud_fusion::detail::findField(*output_, "intensity");
+      for (std::size_t i = 0; i < output_->width; ++i) {
+        if (read<float>(*output_, i, x->offset) == 1.0F) return read<float>(*output_, i, intensity->offset);
+      }
+      return -1.0F;
+    };
+    const auto warm_up = [&]() {
+      const auto deadline = std::chrono::steady_clock::now() + 5s;
+      do {
+        fuse();
+        if (HasFatalFailure()) return false;
+        if (follower_value() >= 40.0F) return true;
+      } while (std::chrono::steady_clock::now() < deadline);
+      return false;
+    };
+    ASSERT_TRUE(warm_up());
+    // One-point batches cannot immediately satisfy the minimum after reset.
+    auto follower = syntheticCloud(true);
+    auto leader = syntheticCloud(false);
+    follower.width = leader.width = 1;
+    follower.row_step = follower.point_step;
+    leader.row_step = leader.point_step;
+    follower.data.resize(follower.row_step);
+    leader.data.resize(leader.row_step);
+    set_time(200'000'000'000LL);  // Forward jumps retain calibration.
+    fuse(follower, leader);
+    ASSERT_FALSE(HasFatalFailure());
+    EXPECT_GE(follower_value(), 40.0F);
+    for (int loop = 0; loop < 2; ++loop) {
+      set_time(200'000'000'000LL - loop - 1);  // Even a one-nanosecond backward jump resets.
+      fuse(follower, leader);
+      ASSERT_FALSE(HasFatalFailure());
+      if (preserve) {
+        EXPECT_GE(follower_value(), 40.0F);
+      } else {
+        EXPECT_FLOAT_EQ(follower_value(), 20.0F);
+      }
+      ASSERT_TRUE(warm_up());
+    }
+  }
+
   void checkMixedDatatypeCalibration(bool explicit_fields) {
     std::vector<rclcpp::Parameter> parameters{
         rclcpp::Parameter("feature_calibration.enable", true),
@@ -624,6 +688,62 @@ TEST_P(HeterogeneousFusion, MixedDatatypeCalibrationRetainsFieldInUnion) { check
 
 TEST_P(HeterogeneousFusion, MixedDatatypeCalibrationPreservesLeadersWithExplicitFields) { checkMixedDatatypeCalibration(true); }
 
+TEST_P(HeterogeneousFusion, CalibrationResetsOnBackwardTimeJumpsByDefault) { checkCalibrationTimeJump(false); }
+
+TEST_P(HeterogeneousFusion, CalibrationCanBePreservedAcrossBackwardTimeJumps) { checkCalibrationTimeJump(true); }
+
+TEST_P(HeterogeneousFusion, MixedDatatypeConversionSaturatesAndRejectsNonFiniteIntegersBeforeCalibration) {
+  start({rclcpp::Parameter("feature_calibration.enable", true), rclcpp::Parameter("feature_calibration.field", "intensity"),
+         rclcpp::Parameter("feature_calibration.leading_inputs", std::vector<std::string>{namespace_ + "/ouster"}),
+         rclcpp::Parameter("feature_calibration.follower_inputs", std::vector<std::string>{namespace_ + "/aeva"}),
+         rclcpp::Parameter("feature_calibration.minimum_samples", 100),
+         rclcpp::Parameter("feature_calibration.window_samples", 100),
+         rclcpp::Parameter("output_fields", std::vector<std::string>{"x", "y", "z", "intensity"})});
+  if (IsSkipped() || HasFatalFailure()) return;
+  const std::array<float, 8> values{std::numeric_limits<float>::quiet_NaN(),
+                                    std::numeric_limits<float>::infinity(),
+                                    -std::numeric_limits<float>::infinity(),
+                                    -4.2F,
+                                    0.49F,
+                                    0.5F,
+                                    65534.5F,
+                                    70000.0F};
+  const std::array<uint16_t, 8> expected{0, 0, 0, 0, 0, 1, 65535, 65535};
+  auto follower = syntheticCloud(true);
+  follower.width = values.size();
+  follower.row_step = follower.width * follower.point_step;
+  follower.data.assign(follower.row_step, 0);
+  for (std::size_t point = 0; point < values.size(); ++point) {
+    write(follower, point, 20, static_cast<float>(point + 1));
+    write(follower, point, 4, values[point]);
+  }
+  auto leader = syntheticCloud(false);
+  for (auto& descriptor : leader.fields) {
+    if (descriptor.name == "intensity") descriptor.datatype = Field::UINT16;
+  }
+  for (std::size_t point = 0; point < leader.width; ++point) write(leader, point, 12, static_cast<uint16_t>(60000 + point));
+  fuse(follower, leader);
+  ASSERT_FALSE(HasFatalFailure());
+  const auto* x = point_cloud_fusion::detail::findField(*output_, "x");
+  const auto* intensity = point_cloud_fusion::detail::findField(*output_, "intensity");
+  ASSERT_NE(x, nullptr);
+  ASSERT_NE(intensity, nullptr);
+  ASSERT_EQ(intensity->datatype, Field::UINT16);
+  ASSERT_EQ(output_->width, values.size() + leader.width);
+  for (std::size_t point = 0; point < output_->width; ++point) {
+    const int position = static_cast<int>(read<float>(*output_, point, x->offset));
+    const uint16_t value = read<uint16_t>(*output_, point, intensity->offset);
+    if (position <= static_cast<int>(values.size())) {
+      ASSERT_GE(position, 1);
+      EXPECT_EQ(value, expected[static_cast<std::size_t>(position - 1)]);
+    } else {
+      ASSERT_GE(position, 11);
+      ASSERT_LE(position, 13);
+      EXPECT_EQ(value, static_cast<uint16_t>(60000 + position - 11));
+    }
+  }
+}
+
 TEST_P(HeterogeneousFusion, FeatureCalibrationPreservesNonFiniteMeasurements) {
   start({rclcpp::Parameter("feature_calibration.enable", true), rclcpp::Parameter("feature_calibration.field", "intensity"),
          rclcpp::Parameter("feature_calibration.leading_inputs", std::vector<std::string>{namespace_ + "/ouster"}),
@@ -688,6 +808,31 @@ TEST_P(HeterogeneousFusion, FeatureCalibrationPreservesNonFiniteMeasurements) {
     }
   }
   EXPECT_EQ(invalid_count, 3U);
+}
+
+TEST_P(HeterogeneousFusion, TruncatedPayloadRetainsZeroScanDurationForMotionPreparation) {
+  start({rclcpp::Parameter("motion_compensation.enable", true), rclcpp::Parameter("motion_compensation.fixed_frame", "map")});
+  if (IsSkipped() || HasFatalFailure()) return;
+  tf2_ros::TransformBroadcaster broadcaster(driver_);
+  for (const int32_t seconds : {98, 107}) {
+    geometry_msgs::msg::TransformStamped transform;
+    transform.header.stamp.sec = seconds;
+    transform.header.frame_id = "map";
+    transform.child_frame_id = "base_link";
+    transform.transform.translation.x = 2.0 * seconds;
+    transform.transform.rotation.w = 1.0;
+    broadcaster.sendTransform(transform);
+  }
+  executor_->spin_all(100ms);
+  auto aeva = syntheticCloud(true);
+  for (std::size_t point = 0; point < 4; ++point) write(aeva, point, 32, uint32_t{100000000});
+  // Header advertises five records but only four are present. The existing
+  // motion path uses a zero scan duration rather than scanning a partial cloud.
+  aeva.data.resize(4 * aeva.point_step);
+  auto ouster = syntheticCloud(false);
+  for (std::size_t point = 0; point < ouster.width; ++point) write(ouster, point, 16, uint32_t{0});
+  fuse(aeva, ouster);
+  checkOutput({1, 2, 3, 4, 11, 12, 13}, true, 0.0F, aeva);
 }
 
 TEST_P(HeterogeneousFusion, MotionCompensationWithPrivateTimeFieldRetainsVelocity) {
@@ -1048,16 +1193,36 @@ TEST_P(HeterogeneousFusion, ObjectMotionIsDisabledDuringTfFallback) {
          rclcpp::Parameter("object_motion_compensation.enable", true)});
   if (IsSkipped() || HasFatalFailure()) return;
   fuse(objectCloud());
-  checkObjectPoint(20, 10.0F);
+  for (const float intensity : {20.0F, 21.0F, 22.0F, 23.0F}) checkObjectPoint(intensity, 10.0F);
   tf2_ros::StaticTransformBroadcaster broadcaster(driver_);
   geometry_msgs::msg::TransformStamped transform;
   transform.header.frame_id = "missing";
   transform.child_frame_id = "base_link";
   transform.transform.rotation.w = 1.0;
   broadcaster.sendTransform(transform);
-  executor_->spin_all(100ms);
-  fuse(objectCloud());
+  // TF delivery is asynchronous. Wait for a corrected batch rather than
+  // assuming spin_all() has delivered the transform to the listener thread.
+  const auto deadline = std::chrono::steady_clock::now() + 5s;
+  bool recovered = false;
+  do {
+    fuse(objectCloud());
+    if (HasFatalFailure()) return;
+    const auto* intensity = point_cloud_fusion::detail::findField(*output_, "intensity");
+    const auto* x = point_cloud_fusion::detail::findField(*output_, "x");
+    ASSERT_NE(intensity, nullptr);
+    ASSERT_NE(x, nullptr);
+    for (std::size_t point = 0; point < output_->width; ++point) {
+      if (read<float>(*output_, point, intensity->offset) == 20.0F) {
+        recovered = std::abs(read<float>(*output_, point, x->offset) - 9.5F) <= 2.0e-5F;
+        break;
+      }
+    }
+  } while (!recovered && std::chrono::steady_clock::now() < deadline);
+  ASSERT_TRUE(recovered) << "Object-motion compensation did not recover after TF became available";
   checkObjectPoint(20, 9.5F);
+  checkObjectPoint(21, 10.0F);
+  checkObjectPoint(22, 10.5F);
+  checkObjectPoint(23, 10.0F);
 }
 
 TEST_P(HeterogeneousFusion, MissingTfWaitIsBoundedWhileRosTimeIsPaused) {
